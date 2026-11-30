@@ -8,7 +8,7 @@ const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const aiWatchlists = {
   ai_platforms_sw: ['AI','AMZN','APPN','BABA','CRM','DUOL','GOOGL','IBM','IOT','META','MSFT','NOW','PATH','PLTR','RDDT','SNOW','SOUN'],
   ai_semiconductors: ['ALMU','AMAT','AMD','AMKR','ASML','AVGO','INTC','LRCX','NVDA','QCOM','TSM'],
-  ai_infrastructure: ['ANET','CRDO','DELL','DY','FN','HNHPF','HPE','IREN','SMCI','STRL','VRT'],
+  ai_infrastructure: ['ANET','CRDO','DELL','DY','ETN','FN','HNHPF','HPE','IREN','SMCI','STRL','VRT'],
   ai_automation: ['AAPL','ISRG','MBLY','PDYN'],
   ai_etfs: ['AIPO','AIQ','ARTY','BOTZ','ROBT']
 };
@@ -23,8 +23,8 @@ for (const [key, tickers] of Object.entries(aiWatchlists)) {
   assert.deepEqual(watchlistTickers(key), tickers);
 }
 const aiTickers = Object.values(aiWatchlists).flat();
-assert.equal(aiTickers.length, 48);
-assert.equal(new Set(aiTickers).size, 48);
+assert.equal(aiTickers.length, 49);
+assert.equal(new Set(aiTickers).size, 49);
 assert.ok(!aiTickers.includes('QNT'));
 assert.ok(!aiTickers.includes('RGTI'));
 assert.doesNotMatch(html, /ai_robotics:/);
@@ -36,6 +36,8 @@ assert.match(html, /semiconductors:\s*\[[^\]]*'CRDO'/);
 assert.match(html, /advertising:\s*\[[^\]]*'RDDT'/);
 assert.match(html, /energy_new:\s*\[[^\]]*'PWR'[^\]]*'TLN'/);
 assert.match(html, /energy_old:\s*\[[^\]]*'NRG'/);
+assert.ok(watchlistTickers('energy_new').includes('ETN'));
+assert.ok(watchlistTickers('defense').includes('SPCX'));
 assert.doesNotMatch(html, /energy_new:\s*\[[^\]]*'COHR'/);
 assert.match(html, /defense:\s*\[[^\]]*'DCO'[^\]]*'HONA'[^\]]*'MOG\.A'[^\]]*'MRCY'/);
 assert.match(html, /semiconductors:\s*\['ALMU'/);
