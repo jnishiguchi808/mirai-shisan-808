@@ -8,13 +8,13 @@ const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const aiWatchlists = {
   ai_platforms_sw: ['AI','AMZN','APPN','BABA','CRM','DUOL','GOOGL','IBM','IOT','META','MSFT','NOW','PATH','PLTR','RDDT','SNOW','SOUN'],
   ai_semiconductors: ['ALMU','AMAT','AMD','AMKR','ASML','AVGO','INTC','LRCX','NVDA','QCOM','TSM'],
-  ai_infrastructure: ['ANET','CRDO','DELL','DY','ETN','FN','HNHPF','HPE','IREN','SMCI','STRL','VRT'],
+  ai_infrastructure: ['ANET','ATEN','CRDO','DELL','DY','ETN','FN','HNHPF','HPE','IREN','SMCI','STRL','VRT'],
   ai_automation: ['AAPL','ISRG','MBLY','PDYN'],
   ai_etfs: ['AIPO','AIQ','ARTY','BOTZ','ROBT']
 };
 
 function watchlistTickers(key) {
-  const match = html.match(new RegExp(`${key}:\\s*\\[([^\\]]*)\\]`));
+  const match = html.match(new RegExp(`^\\s*${key}:\\s*\\[([^\\]]*)\\]`, 'm'));
   assert.ok(match, `Missing watchlist: ${key}`);
   return [...match[1].matchAll(/'([^']+)'/g)].map(item => item[1]);
 }
@@ -23,8 +23,8 @@ for (const [key, tickers] of Object.entries(aiWatchlists)) {
   assert.deepEqual(watchlistTickers(key), tickers);
 }
 const aiTickers = Object.values(aiWatchlists).flat();
-assert.equal(aiTickers.length, 49);
-assert.equal(new Set(aiTickers).size, 49);
+assert.equal(aiTickers.length, 50);
+assert.equal(new Set(aiTickers).size, 50);
 assert.ok(!aiTickers.includes('QNT'));
 assert.ok(!aiTickers.includes('RGTI'));
 assert.doesNotMatch(html, /ai_robotics:/);
@@ -38,6 +38,9 @@ assert.match(html, /energy_new:\s*\[[^\]]*'PWR'[^\]]*'TLN'/);
 assert.match(html, /energy_old:\s*\[[^\]]*'NRG'/);
 assert.ok(watchlistTickers('energy_new').includes('ETN'));
 assert.ok(watchlistTickers('defense').includes('SPCX'));
+assert.ok(watchlistTickers('defense').includes('PSN'));
+assert.ok(watchlistTickers('infrastructure').includes('PSN'));
+assert.ok(watchlistTickers('cybersecurity').includes('ATEN'));
 assert.doesNotMatch(html, /energy_new:\s*\[[^\]]*'COHR'/);
 assert.match(html, /defense:\s*\[[^\]]*'DCO'[^\]]*'HONA'[^\]]*'MOG\.A'[^\]]*'MRCY'/);
 assert.match(html, /semiconductors:\s*\['ALMU'/);
