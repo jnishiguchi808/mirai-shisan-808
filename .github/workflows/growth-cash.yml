@@ -1,0 +1,63 @@
+name: Daily growth and cash flow
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - scripts/growth-cash.mjs
+      - scripts/refresh-growth-cash.mjs
+      - tests/growth-cash.test.mjs
+      - .github/workflows/growth-cash.yml
+  schedule:
+    - cron: '30 10 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: growth-cash-snapshot
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/*.test.js tests/growth-cash.test.mjs
+      - if: github.event_name != 'push'
+        run: node scripts/refresh-growth-cash.mjs
+      - name: Publish embedded snapshot
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh growth and cash flow snapshot" \
+              -m "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>" \
+              -m "Copilot-Session: 863e0da5-e881-4a60-a54d-b9d2e98258ed"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push
+          fi
+      - name: Prepare static site
+        run: |
+          mkdir _site
+          cp *.html *.ps1 *.bat _site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      # GITHUB_TOKEN pushes do not trigger the branch-based Pages build.
+      - name: Deploy refreshed snapshot
+        id: deployment
+        uses: actions/deploy-pages@v4
