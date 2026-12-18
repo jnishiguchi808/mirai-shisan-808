@@ -20,8 +20,10 @@ function context(overrides = {}) {
   const ctx = vm.createContext({
     console: { warn: (...args) => warnings.push(args.join(' ')) },
     warnings,
+    FUND_NAV_SNAPSHOT: { entries: [] },
     ...overrides
   });
+  vm.runInContext(source('function getFundPriceToNAV(', 'const MAX_USABLE_PEG'), ctx);
   vm.runInContext(source('function calculateATR(', 'function applyTickerData('), ctx);
   return ctx;
 }
@@ -139,7 +141,8 @@ test('row enrichment renders ATR without overwriting shifted metrics, dates, val
   const ctx = context({
     FX_RATES: {},
     getValidatedPeg: () => ({ value: null }),
-    getArchetype: () => 'etf'
+    getArchetype: () => 'etf',
+    FUND_NAV_SNAPSHOT: { entries: [{ ticker: 'SPY', nav: 100, currency: 'USD', retrievedAt: new Date().toISOString() }] }
   });
   vm.runInContext(source('function applyTickerData(', '// RENDER: PORTFOLIO'), ctx);
   const cells = Array.from({ length: 24 }, () => ({
@@ -159,7 +162,8 @@ test('row enrichment renders ATR without overwriting shifted metrics, dates, val
   ctx.applyTickerData(data, 0, tbody, 'SPY', false, true);
   assert.deepEqual(cells.slice(2, 8).map(cell => cell.textContent), ['$105.00', '+5.00', '+5.00%', '$2.00', '2.00%', '1.20']);
   assert.match(cells[5].title, /Yahoo Finance.*Wilder ATR\(14\).*closing price \$100\.00/);
-  assert.match(cells[8].innerHTML, /2\.10/);
+  assert.equal(cells[8].textContent, '1.05');
+  assert.match(cells[8].title, /P\/NAV.*NAV \$100\.0000/);
   assert.equal(cells[9].textContent, '20.0');
   assert.match(cells[10].innerHTML, /18\.0/);
   assert.equal(cells[14].textContent, '01/02/20');

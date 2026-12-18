@@ -7,7 +7,9 @@ on:
       - index.html
       - scripts/growth-cash.mjs
       - scripts/refresh-growth-cash.mjs
+      - scripts/refresh-fund-nav.mjs
       - tests/growth-cash.test.mjs
+      - tests/fund-nav.test.js
       - .github/workflows/growth-cash.yml
   schedule:
     - cron: '30 10 * * *'
@@ -35,6 +37,8 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/*.test.js tests/growth-cash.test.mjs
+      - if: github.event_name != 'push'
+        run: node scripts/refresh-fund-nav.mjs
       - if: github.event_name != 'push'
         run: node scripts/refresh-growth-cash.mjs
       - name: Publish embedded snapshot
