@@ -3206,22 +3206,22 @@ function renderFairValuePrimer(container) {
 
         <p><strong>Our solution:</strong> For any ticker that appears in the BDC or REIT watchlists, we use <strong>NAV-based Fair Value</strong> instead:</p>
         <div style="background:var(--bg-card); border-radius:8px; padding:16px; margin:12px 0; text-align:center;">
-          <p style="font-size:1.1rem; margin:0; color:var(--text-primary);"><strong>FV = Book Value per Share (NAV)</strong></p>
-          <p style="font-size:0.8rem; margin:8px 0 0 0; color:var(--text-secondary);">This is the same number used to calculate P/B ratio. For BDCs/REITs, P/B tells you if you're buying at a premium or discount to net asset value.</p>
+          <p style="font-size:1.1rem; margin:0; color:var(--text-primary);"><strong>FV = Reported Book Value per Share (NAV proxy)</strong></p>
+          <p style="font-size:0.8rem; margin:8px 0 0 0; color:var(--text-secondary);">This is the same reported book value used in these stocks' P/B ratio. BDC book value generally reflects fair-valued investments, making it close to reported NAV. A REIT's accounting book value can differ substantially from property-market NAV because of historical cost and depreciation; the dashboard does not independently appraise its properties.</p>
         </div>
 
         <table style="width:100%; border-collapse:collapse; margin:12px 0; font-size:0.8rem;">
           <tr style="border-bottom:1px solid var(--border);">
             <td style="padding:8px; font-weight:600; color:var(--green);">FV > Price (green)</td>
-            <td style="padding:8px;">Trading below NAV — you're buying $1 of assets for less than $1. Potential bargain.</td>
+            <td style="padding:8px;">Trading below reported book value / NAV proxy. Potential bargain only if the asset values and business outlook support it.</td>
           </tr>
           <tr style="border-bottom:1px solid var(--border);">
             <td style="padding:8px; font-weight:600;">FV ≈ Price (white)</td>
-            <td style="padding:8px;">Trading near NAV (within ±5%) — fairly valued.</td>
+            <td style="padding:8px;">Trading near reported book value / NAV proxy (within ±5%), not proof of intrinsic fair value.</td>
           </tr>
           <tr>
             <td style="padding:8px; font-weight:600; color:var(--red);">FV < Price (red)</td>
-            <td style="padding:8px;">Trading above NAV — paying a premium for management quality or dividend track record. Not necessarily bad, but know you're overpaying for the assets.</td>
+            <td style="padding:8px;">Trading above reported book value / NAV proxy. A premium may reflect asset values, management quality, or expected earnings; it does not by itself prove overvaluation.</td>
           </tr>
         </table>
 
@@ -3229,16 +3229,27 @@ function renderFairValuePrimer(container) {
 
         <p style="font-size:0.8rem; color:var(--text-secondary);"><strong>Tooltip shows:</strong> Hover over the FV cell to see Book Value per share, P/B ratio, and % gap vs current price.</p>
 
+        <h4 style="color:var(--green); margin-top:32px; border-bottom:1px solid var(--border); padding-bottom:6px;">P/B for Stocks and ETFs: Why NAV Fits the Same Column</h4>
+        <p><strong>Book value and NAV are similar, but not identical.</strong> Both describe net assets attributable to shareholders: assets minus liabilities, expressed per share. For a company, book value is based on the balance sheet; for a fund, net asset value (NAV) generally values its investments at current market prices or fair-value estimates, less fund liabilities.</p>
+        <p><strong>Stock book value has accounting artifacts.</strong> Historical purchase costs, depreciation, amortization, goodwill, and impairment charges affect the reported balance sheet. Internally developed brands and intellectual property may not appear as assets at all. Book value therefore need not equal what the business or its assets would sell for today.</p>
+        <p><strong>NAV is often a more straightforward asset-value reference for a fund holding liquid, publicly traded securities</strong>, because those investments have observable prices. It is still an accounting valuation, not a guaranteed sale or redemption price. Private, illiquid, or difficult-to-price holdings require estimates, and published NAV can lag market conditions.</p>
+        <div style="background:var(--bg-card); border-radius:8px; padding:16px; margin:12px 0;">
+          <p style="margin:0 0 8px 0;"><strong>One P/B heading, two appropriate denominators:</strong> stocks use <strong>share price / book value per share</strong>; ETFs use <strong>share price / NAV per share (P/NAV)</strong>. The calculation follows each ticker, even in a mixed stock/ETF watchlist, so no extra column is needed.</p>
+          <p style="margin:0 0 8px 0;">The interpretation stays the same: <strong>above 1 = above book/NAV; 1 = at book/NAV; below 1 = below book/NAV.</strong> A price of $90 against $100 of book value or NAV gives 0.90; a price of $110 gives 1.10. Neither ratio alone proves that an investment is cheap or expensive.</p>
+          <p style="margin:0;">An ETF's <strong>holdings P/B</strong> is a different metric: it describes the valuations of the underlying companies. Our ETF P/B column instead compares the fund's share price with its own NAV, not whether its underlying holdings are attractively valued.</p>
+        </div>
+        <p style="font-size:0.8rem;"><strong>Data and timing:</strong> Stock P/B uses Finnhub's latest annual book value per share, with the existing currency conversion where applicable. ETF P/B uses the current quoted price and latest reported USD NAV from the daily Yahoo Finance snapshot. The source does not supply a NAV valuation date, so the tooltip shows retrieval time, not an assumed valuation date. This is not live NAV or a same-day premium/discount calculation. Missing NAV or retrievals over seven days old show "—" rather than falling back to annual book value. Hover the P/B heading for the definitions and each value for its basis.</p>
+
         <!-- ETF EXCEPTION -->
         <h4 style="color:var(--green); margin-top:32px; border-bottom:1px solid var(--border); padding-bottom:6px;">📦 Special Case: ETFs & Mutual Funds (FV = "—")</h4>
         <p>ETFs and mutual funds show <strong>"—"</strong> in the FV column. This is intentional — Fair Value estimation does not apply to funds for fundamentally different reasons than BDCs/REITs:</p>
 
         <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:16px; margin:12px 0;">
           <ul style="margin:0; padding-left:20px; font-size:0.8rem;">
-            <li><strong>ETFs are baskets, not businesses.</strong> A stock has earnings, cash flow, and growth — things you can model. An ETF is just a wrapper around other stocks. There's no "intrinsic value" to discover.</li>
-            <li><strong>ETFs already trade at fair value.</strong> Unlike stocks (which can be mispriced for months), ETFs have an arbitrage mechanism: Authorized Participants (APs) create/redeem shares to keep the market price within pennies of the Net Asset Value (NAV). You can't buy an ETF "cheap."</li>
-            <li><strong>No meaningful EPS or book value.</strong> Finnhub may return EPS or book value for some ETFs, but these are aggregated numbers from the underlying holdings — plugging them into DCF/Graham models produces nonsensical results.</li>
-            <li><strong>The right question for ETFs is different.</strong> Instead of "is this undervalued?", the questions are: What's the expense ratio? What's the yield? How does it compare to peers? What's the sector exposure? These are composition questions, not valuation questions.</li>
+            <li><strong>ETFs are portfolios, not operating businesses.</strong> They can hold stocks, bonds, commodities, or derivatives. The dashboard does not apply a single-company earnings model to the fund wrapper.</li>
+            <li><strong>ETF prices usually stay close to NAV.</strong> Authorized Participants (APs) create/redeem shares, encouraging arbitrage. Premiums and discounts can still occur, especially during market stress or when underlying markets are closed. Being near NAV does not mean the underlying investments are cheap.</li>
+            <li><strong>NAV is the relevant asset-value reference.</strong> A provider's ETF book-value or earnings fields are not assumed to be the fund's NAV or its own business earnings. We use explicitly reported NAV for ETF P/B and do not feed it into a company DCF/Graham model.</li>
+            <li><strong>Keep the two questions separate.</strong> P/NAV asks whether the fund trades above or below its reported net assets. Holdings valuation, expense ratio, yield, exposure, liquidity, and tracking quality help determine whether the fund is attractive to own.</li>
           </ul>
         </div>
 
@@ -3255,13 +3266,13 @@ function renderFairValuePrimer(container) {
           </tr>
           <tr style="border-bottom:1px solid var(--border);">
             <td style="padding:8px;">REITs & BDCs</td>
-            <td style="padding:8px;">Book Value (NAV)</td>
-            <td style="padding:8px;">Pass-through entities; trade relative to net asset value</td>
+            <td style="padding:8px;">Reported book value (NAV proxy)</td>
+            <td style="padding:8px;">Asset-value reference; accounting book value may differ from market NAV</td>
           </tr>
           <tr>
             <td style="padding:8px;">ETFs & Mutual Funds</td>
             <td style="padding:8px;">— (not applicable)</td>
-            <td style="padding:8px;">Arbitrage keeps price = NAV; no intrinsic value to model</td>
+            <td style="padding:8px;">No single-company FV model; ETF P/B separately shows price / reported NAV</td>
           </tr>
           <tr>
             <td style="padding:8px;">Foreign ADRs</td>
@@ -3270,7 +3281,7 @@ function renderFairValuePrimer(container) {
           </tr>
         </table>
 
-        <p style="font-size:0.8rem; color:var(--text-secondary);"><strong>Note:</strong> Most ETFs naturally show "—" because Finnhub doesn't return EPS data for them. In rare cases where it does, the result would be meaningless anyway — so the "—" is the correct display regardless.</p>
+        <p style="font-size:0.8rem; color:var(--text-secondary);"><strong>Note:</strong> The ETF FV column is deliberately suppressed, even if a provider supplies earnings fields. That does not suppress P/B: ETF P/B can show price / reported NAV when usable NAV data is available. Closed-end funds, such as VCX, are not ETFs; without the same creation/redemption mechanism, their premiums or discounts can persist. This ETF calculation does not automatically classify closed-end funds as ETFs.</p>
 
         <!-- ADR CURRENCY CONVERSION -->
         <h4 style="color:var(--green); margin-top:32px; border-bottom:1px solid var(--border); padding-bottom:6px;">💱 Special Case: Foreign ADRs (Currency Conversion)</h4>
@@ -3699,7 +3710,7 @@ function renderDataSourcesPrimer(container) {
           </tr>
         </table>
 
-        <h5 style="color:var(--green); margin-bottom:8px;">4. Yahoo Finance — Technical Signal (MA/RSI) and ATR(14), primary</h5>
+        <h5 style="color:var(--green); margin-bottom:8px;">4. Yahoo Finance — Technical Signal, ATR(14), and ETF NAV</h5>
         <table style="width:100%; border-collapse:collapse; margin-bottom:16px; font-size:0.8rem;">
           <tr style="border-bottom:1px solid var(--border);">
             <td style="padding:6px; font-weight:600; width:140px;">Website</td>
@@ -3707,7 +3718,7 @@ function renderDataSourcesPrimer(container) {
           </tr>
           <tr style="border-bottom:1px solid var(--border);">
             <td style="padding:6px; font-weight:600;">Account</td>
-            <td style="padding:6px;">No account needed — using undocumented v8 chart API</td>
+            <td style="padding:6px;">No account needed — using the undocumented v8 chart API and public fund quote pages</td>
           </tr>
           <tr style="border-bottom:1px solid var(--border);">
             <td style="padding:6px; font-weight:600;">Plan</td>
@@ -3716,6 +3727,10 @@ function renderDataSourcesPrimer(container) {
           <tr style="border-bottom:1px solid var(--border);">
             <td style="padding:6px; font-weight:600;">Data Used</td>
             <td style="padding:6px;"><code>/v8/finance/chart/TICK?interval=1d&range=2y</code> — 2 years of daily prices → compute 50MA, 200MA, RSI(14), and ATR(14). ATR uses high, low, and previous close, including overnight gaps; its first value averages 14 true ranges, then uses Wilder smoothing: (prior ATR × 13 + true range) / 14. Only completed regular-session daily bars are used. ATR(14) % = ATR / last completed daily close × 100; both sortable columns follow Chg % in every watchlist. Hover for the date and closing-price basis.</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:6px; font-weight:600;">ETF NAV snapshot</td>
+            <td style="padding:6px;"><code>scripts/refresh-fund-nav.mjs</code> reads explicitly reported <code>summaryDetail.navPrice.raw</code> from public fund quote pages, verifies the ticker, ETF classification, positive NAV, and USD currency, and embeds the results in <code>index.html</code>. GitHub Actions refreshes the snapshot daily; opening a watchlist does not make a separate NAV request. P/B uses current price / that reported NAV. Both stock book value and fund NAV represent net assets per share, which is why they share a heading; NAV for liquid securities is often more direct than company book value affected by accounting costs and write-downs. NAV still depends on valuation methods and timing. Retrieval time is not the NAV valuation date. Failed refreshes retain the last successful retrieval with a warning; missing NAV or retrievals over seven days old show "—".</td>
           </tr>
           <tr style="border-bottom:1px solid var(--border);">
             <td style="padding:6px; font-weight:600;">CORS Proxy</td>
