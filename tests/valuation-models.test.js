@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 
 const aiWatchlists = {
-  ai_platforms_sw: ['AI','AMZN','APPN','BABA','CRM','DUOL','GOOGL','IBM','IOT','META','MSFT','NOW','PATH','PLTR','RDDT','SNOW','SOUN'],
+  ai_platforms_sw: ['AI','AMZN','APPN','BABA','CRM','DUOL','GOOGL','IBM','IOT','META','MSFT','NOW','PATH','PLTR','RDDT','SNOW','SOUN','VCX'],
   ai_semiconductors: ['ALMU','AMAT','AMD','AMKR','ASML','AVGO','INTC','LRCX','NVDA','QCOM','TSM'],
   ai_infrastructure: ['ANET','ATEN','CRDO','DELL','DY','ETN','FN','HNHPF','HPE','IREN','SMCI','STRL','VRT'],
   ai_automation: ['AAPL','ISRG','MBLY','PDYN'],
@@ -23,8 +23,10 @@ for (const [key, tickers] of Object.entries(aiWatchlists)) {
   assert.deepEqual(watchlistTickers(key), tickers);
 }
 const aiTickers = Object.values(aiWatchlists).flat();
-assert.equal(aiTickers.length, 50);
-assert.equal(new Set(aiTickers).size, 50);
+assert.equal(aiTickers.length, 51);
+assert.equal(new Set(aiTickers).size, 51);
+assert.ok(watchlistTickers('fintech').includes('PAYS'));
+assert.ok(watchlistTickers('medical').includes('PAYS'));
 assert.ok(!aiTickers.includes('QNT'));
 assert.ok(!aiTickers.includes('RGTI'));
 assert.doesNotMatch(html, /ai_robotics:/);
@@ -117,6 +119,7 @@ assert.notEqual(archetypeStart, -1);
 assert.notEqual(archetypeEnd, -1);
 
 const archetypeContext = {
+  CLOSED_END_FUND_TICKERS: new Set(['VCX']),
   WATCHLIST: {
     reit: ['O'],
     bdc: ['ARCC'],
@@ -140,5 +143,6 @@ assert.equal(archetypeContext.getArchetype('XOM', false, 'Oil & Gas'), 'cyclical
 assert.equal(archetypeContext.getArchetype('PAA', false, 'Oil & Gas'), 'yield');
 assert.equal(archetypeContext.getArchetype('PAGP', false, 'Oil & Gas'), 'yield');
 assert.equal(archetypeContext.getArchetype('SPY', true, 'Exchange Traded Fund'), 'etf');
+assert.equal(archetypeContext.getArchetype('VCX', false, 'Asset Management'), 'closed-end');
 
 console.log('valuation regression tests passed');

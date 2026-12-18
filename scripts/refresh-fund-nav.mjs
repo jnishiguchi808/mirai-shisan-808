@@ -1,6 +1,28 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { readUniverse } from './growth-cash.mjs';
+import { readUniverse, readClosedEndFundTickers } from './growth-cash.mjs';
+
+export function parseClosedEndNAV(html, ticker) {
+  const match = html.match(/<script\b(?=[^>]*\bid="__NUXT_DATA__")[^>]*>([\s\S]*?)<\/script>/);
+  if (!match) throw new Error('CEFData fund payload unavailable');
+  const data = JSON.parse(match[1]);
+  if (!Array.isArray(data)) throw new Error('Unexpected CEFData payload');
+  const key = `fund-shareClass-${ticker}`;
+  const state = data.find(value => value && typeof value === 'object' && Object.hasOwn(value, key));
+  const fund = data[state?.[key]];
+  if (!fund || data[fund.ticker] !== ticker) throw new Error('CEFData ticker mismatch');
+  const price = data[fund.price];
+  const raw = data[price?.nav];
+  const asOf = data[price?.nav_date_display];
+  if (typeof raw !== 'string' || !/^\d+(?:\.\d+)?$/.test(raw) || !Number.isFinite(Number(raw)) || Number(raw) <= 0) {
+    throw new Error('Positive closed-end fund NAV unavailable');
+  }
+  if (typeof asOf !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(asOf) ||
+      !Number.isFinite(Date.parse(asOf)) || new Date(asOf).toISOString().slice(0, 10) !== asOf || Date.parse(asOf) > Date.now()) {
+    throw new Error('Valid closed-end fund NAV valuation date unavailable');
+  }
+  return { nav: Number(raw), currency: 'USD', asOf, provider: 'CEFData' };
+}
 
 export function parseFundNAV(html, ticker) {
   for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
@@ -46,6 +68,7 @@ async function refresh() {
   const file = fileURLToPath(new URL('../index.html', import.meta.url));
   const html = await readFile(file, 'utf8');
   const tickers = readUniverse(html).filter(item => item.excludedReason?.startsWith('Fund:')).map(item => item.ticker);
+  const closedEndFunds = readClosedEndFundTickers(html);
   const previous = new Map(readFundNAVSnapshot(html).entries.map(item => [item.ticker, item]));
   const entries = [];
   let next = 0;
@@ -53,7 +76,9 @@ async function refresh() {
   async function worker() {
     while (next < tickers.length) {
       const ticker = tickers[next++];
-      const source = `https://finance.yahoo.com/quote/${ticker.replaceAll('.', '-')}/`;
+      const isClosedEnd = closedEndFunds.has(ticker);
+      const source = isClosedEnd ? `https://cefdata.com/funds/${ticker.toLowerCase()}`
+        : `https://finance.yahoo.com/quote/${ticker.replaceAll('.', '-')}/`;
       try {
         const response = await fetch(source, {
           signal: AbortSignal.timeout(25000),
@@ -61,7 +86,8 @@ async function refresh() {
           redirect: 'error'
         });
         if (!response.ok) throw new Error(`NAV source HTTP ${response.status}`);
-        const point = parseFundNAV(await response.text(), ticker);
+        const content = await response.text();
+        const point = isClosedEnd ? parseClosedEndNAV(content, ticker) : parseFundNAV(content, ticker);
         entries.push({ ticker, ...point, status: 'ok', source, retrievedAt: new Date().toISOString() });
         success++;
       } catch (error) {
@@ -78,7 +104,7 @@ async function refresh() {
   entries.sort((a, b) => a.ticker.localeCompare(b.ticker));
   const snapshot = {
     schemaVersion: 1, generatedAt: new Date().toISOString(), success, failures: entries.length - success,
-    source: 'Yahoo Finance reported NAV per share; NAV valuation date not supplied by source',
+    source: 'Yahoo Finance ETF NAV (valuation date not supplied) and CEFData dated closed-end fund NAV',
     entries
   };
   await writeFile(file, embedFundNAVSnapshot(await readFile(file, 'utf8'), snapshot), 'utf8');

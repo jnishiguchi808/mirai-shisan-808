@@ -1,5 +1,10 @@
 const DAY = 86400000;
 
+export function readClosedEndFundTickers(html) {
+  const match = html.match(/const CLOSED_END_FUND_TICKERS = new Set\(\[([\s\S]*?)\]\);/);
+  return new Set([...(match?.[1] || '').matchAll(/'([^']+)'/g)].map(item => item[1]));
+}
+
 export function readUniverse(html) {
   const lists = html.match(/const WATCHLIST = \{([\s\S]*?)\r?\n\};/);
   const funds = html.match(/const ETF_TICKERS = new Set\(\[([\s\S]*?)\]\);/);
@@ -14,6 +19,7 @@ export function readUniverse(html) {
   // These sector funds currently appear only in the Energy (New) company list.
   etfs.add('URA');
   etfs.add('URNM');
+  const closedEndFunds = readClosedEndFundTickers(html);
   const financials = new Set(['banking', 'insurance', 'bdc'].flatMap(key => groups[key] || []));
   const tickers = [...new Set(Object.values(groups).flat())].sort();
   if (!tickers.length || tickers.some(ticker => !/^[A-Z][A-Z0-9.-]{0,11}$/.test(ticker))) {
@@ -22,7 +28,7 @@ export function readUniverse(html) {
   return tickers.map(ticker => ({
     ticker,
     watchlists: Object.keys(groups).filter(key => groups[key].includes(ticker)),
-    excludedReason: etfs.has(ticker) ? 'Fund: company revenue / FCF comparison not applicable'
+    excludedReason: etfs.has(ticker) || closedEndFunds.has(ticker) ? 'Fund: company revenue / FCF comparison not applicable'
       : financials.has(ticker) ? 'Banking, Insurance or BDC watchlist: FCF is not comparable'
       : null
   }));

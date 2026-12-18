@@ -21,6 +21,7 @@ function context(overrides = {}) {
     console: { warn: (...args) => warnings.push(args.join(' ')) },
     warnings,
     FUND_NAV_SNAPSHOT: { entries: [] },
+    CLOSED_END_FUND_TICKERS: new Set(['VCX']),
     ...overrides
   });
   vm.runInContext(source('function getFundPriceToNAV(', 'const MAX_USABLE_PEG'), ctx);

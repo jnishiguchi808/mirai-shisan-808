@@ -85,6 +85,10 @@ test('snapshot embeds safely and universe deduplicates all watchlists with expli
   assert.ok(universe.find(item => item.ticker === 'NVDA').watchlists.length > 1);
   assert.match(universe.find(item => item.ticker === 'SPY').excludedReason, /Fund/);
   assert.match(universe.find(item => item.ticker === 'URA').excludedReason, /Fund/);
+  assert.match(universe.find(item => item.ticker === 'VCX').excludedReason, /Fund/);
+  const pays = universe.find(item => item.ticker === 'PAYS');
+  assert.deepEqual(pays.watchlists, ['fintech', 'medical']);
+  assert.equal(pays.excludedReason, null);
   assert.match(universe.find(item => item.ticker === 'JPM').excludedReason, /not comparable/);
   const template = '<script id="growth-cash-snapshot" type="application/json">{}</script>';
   const data = {schemaVersion:1, entries:[{ticker:'TEST',error:'</script><script>unexpected</script>'}]};
