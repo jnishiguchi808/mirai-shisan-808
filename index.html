@@ -20,6 +20,9 @@
   --yellow: #ffc107;
   --blue: #4a9eff;
   --purple: #a855f7;
+  --sidebar-width: 180px;
+  --content-padding: 20px;
+  --topbar-gap: 16px;
 }
 body { background:var(--bg-primary); color:var(--text-primary); font-family:'Inter',sans-serif; font-size:13px; overflow-x:hidden; }
 
@@ -32,27 +35,30 @@ body { background:var(--bg-primary); color:var(--text-primary); font-family:'Int
 #password-gate .error { color:var(--red); margin-top:10px; font-size:0.8rem; }
 
 /* TOP BAR */
-.topbar { background:var(--bg-secondary); border-bottom:1px solid var(--border); padding:8px 20px; display:flex; align-items:center; gap:16px; position:sticky; top:0; z-index:100; }
-.topbar .brand { font-family:'IBM Plex Mono',monospace; font-weight:700; color:var(--green); font-size:1.15rem; white-space:nowrap; line-height:1.2; }
-.topbar .market-status { font-size:0.7rem; color:var(--text-dim); background:var(--bg-card); padding:3px 8px; border-radius:4px; }
+.topbar { background:var(--bg-secondary); border-bottom:1px solid var(--border); padding:8px var(--content-padding); display:flex; align-items:center; gap:var(--topbar-gap); position:sticky; top:0; z-index:100; }
+.topbar .brand { flex:0 0 calc(var(--sidebar-width) - var(--topbar-gap)); font-family:'IBM Plex Mono',monospace; font-weight:700; color:var(--green); font-size:1.15rem; white-space:nowrap; line-height:1.2; }
+.topbar .brand-tagline { font-size:0.45rem; font-weight:400; color:var(--text-secondary); letter-spacing:0.2px; margin-top:1px; }
+.topbar .market-status { flex-shrink:0; white-space:nowrap; font-size:0.7rem; color:var(--text-dim); background:var(--bg-card); padding:3px 8px; border-radius:4px; }
 .topbar .market-status.open { color:var(--green); }
 .ticker-tape { flex:1; overflow:hidden; white-space:nowrap; font-family:'IBM Plex Mono',monospace; font-size:0.75rem; color:var(--text-secondary); }
 .ticker-tape span { margin-right:24px; }
 .ticker-tape .up { color:var(--green); }
 .ticker-tape .down { color:var(--red); }
-.search-box { display:flex; align-items:center; gap:6px; }
+.search-box { display:flex; align-items:center; gap:6px; flex-shrink:0; }
 .search-box input { background:var(--bg-card); border:1px solid var(--border); color:var(--text-primary); padding:6px 12px; border-radius:4px; width:200px; font-size:0.8rem; }
 .search-box input:focus { outline:none; border-color:var(--blue); }
 .search-box kbd { background:var(--bg-card); border:1px solid var(--border); padding:2px 6px; border-radius:3px; font-size:0.65rem; color:var(--text-dim); }
 
 /* LAYOUT */
-.layout { display:flex; height:calc(100vh - 45px); }
-.sidebar { width:180px; background:var(--bg-secondary); border-right:1px solid var(--border); padding:12px 0; flex-shrink:0; overflow-y:auto; }
+#app { height:100vh; display:flex; flex-direction:column; }
+.topbar, .gc-mobile-nav { flex-shrink:0; }
+.layout { display:flex; flex:1; min-height:0; }
+.sidebar { width:var(--sidebar-width); background:var(--bg-secondary); border-right:1px solid var(--border); padding:12px 0; flex-shrink:0; overflow-y:auto; }
 .sidebar a { display:block; padding:8px 16px; color:var(--text-secondary); text-decoration:none; font-size:0.8rem; font-weight:500; border-left:3px solid transparent; transition:all 0.15s; }
 .sidebar a:hover { color:var(--text-primary); background:var(--bg-card); }
 .sidebar a.active { color:var(--green); border-left-color:var(--green); background:var(--bg-card); }
 .sidebar .section-label { padding:16px 16px 4px; font-size:0.65rem; text-transform:uppercase; letter-spacing:1px; color:var(--text-dim); }
-.main-content { flex:1; overflow-y:auto; padding:20px; }
+.main-content { flex:1; min-width:0; overflow-y:auto; padding:var(--content-padding); }
 
 /* PANELS */
 .panel { background:var(--bg-card); border:1px solid var(--border); border-radius:8px; margin-bottom:16px; }
@@ -61,7 +67,14 @@ body { background:var(--bg-primary); color:var(--text-primary); font-family:'Int
 .panel-body { padding:16px; }
 
 /* STOCK OVERVIEW */
-.stock-header { display:flex; align-items:baseline; gap:12px; margin-bottom:4px; }
+.overview-summary { display:grid; grid-template-columns:minmax(300px,1fr) minmax(0,3fr); gap:16px; margin-bottom:16px; }
+.overview-summary > .panel { min-width:0; margin-bottom:0; }
+.key-statistics { display:flex; flex-direction:column; }
+.key-statistics > .panel-body { display:flex; flex:1; }
+.key-statistics .stats-grid { flex:1; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); }
+.overview-summary .range-bar .labels { flex-wrap:wrap; gap:4px 8px; }
+.overview-summary .range-bar .labels span:nth-child(2) { order:-1; flex-basis:100%; text-align:center; }
+.stock-header { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; margin-bottom:4px; }
 .stock-header .ticker { font-family:'IBM Plex Mono',monospace; font-size:1.8rem; font-weight:700; }
 .stock-header .company { color:var(--text-secondary); font-size:0.9rem; }
 .stock-header .sector-badge { background:var(--bg-secondary); border:1px solid var(--border); padding:2px 8px; border-radius:4px; font-size:0.7rem; color:var(--text-dim); }
@@ -70,6 +83,60 @@ body { background:var(--bg-primary); color:var(--text-primary); font-family:'Int
 .price-change.up { color:var(--green); }
 .price-change.down { color:var(--red); }
 .price-meta { font-size:0.75rem; color:var(--text-dim); margin-top:4px; }
+
+/* STOCK ANALYSIS CHAPTERS */
+.stock-chapter-nav { display:flex; flex-wrap:wrap; gap:4px; position:sticky; top:0; z-index:30; padding:8px; margin-bottom:16px; background:var(--bg-secondary); border:1px solid var(--border); border-radius:8px; }
+.stock-chapter-nav a { display:flex; align-items:center; gap:6px; padding:8px 10px; border-radius:4px; color:var(--text-secondary); text-decoration:none; font-size:0.75rem; }
+.stock-chapter-nav a:hover, .stock-chapter-nav a:focus-visible { background:var(--bg-card); color:var(--text-primary); }
+.stock-chapter-nav a[aria-current] { background:var(--bg-card); color:var(--green); box-shadow:inset 0 -2px var(--green); }
+.chapter-number { font-family:'IBM Plex Mono',monospace; color:var(--green); }
+.stock-chapter .panel-header { flex-wrap:wrap; gap:8px; }
+.stock-chapter h3 { font-size:1rem; }
+.stock-chapter h3:focus { outline:2px solid var(--blue); outline-offset:4px; }
+.chapter-status { font-size:0.7rem; color:var(--text-secondary); }
+.chapter-question { color:var(--text-primary); font-size:0.85rem; margin-bottom:12px; }
+.chapter-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr)); gap:12px; }
+.chapter-metrics .stat-item { min-width:0; }
+.chapter-metrics .value { overflow-wrap:anywhere; }
+.chapter-note, .chapter-source { font-size:0.75rem; line-height:1.6; color:var(--text-secondary); margin-top:12px; }
+.chapter-source { font-size:0.7rem; }
+.chapter-empty { padding:16px; background:var(--bg-secondary); border:1px dashed var(--border); border-radius:6px; color:var(--text-secondary); font-size:0.8rem; line-height:1.6; }
+.stock-data-status { color:var(--yellow); font-size:0.75rem; line-height:1.6; margin-bottom:16px; }
+.stock-data-status:empty { display:none; }
+.chapter-growth { display:grid; gap:12px; margin-top:16px; }
+.chapter-growth-row { display:grid; grid-template-columns:120px minmax(0,1fr) 65px; align-items:center; gap:12px; font-size:0.75rem; color:var(--text-secondary); }
+.chapter-growth-track { height:8px; background:var(--bg-secondary); border-radius:4px; position:relative; }
+.chapter-growth-track::before { content:''; position:absolute; left:50%; top:-3px; height:14px; border-left:1px solid var(--text-secondary); }
+.chapter-growth-fill { position:absolute; height:100%; border-radius:4px; background:var(--green); }
+.chapter-growth-fill.negative { background:var(--red); }
+.research-summary { display:grid; grid-template-columns:minmax(0,2fr) minmax(240px,1fr); gap:16px; }
+.research-summary .panel { min-width:0; }
+.research-summary dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:12px; }
+.research-summary dt { color:var(--text-secondary); font-size:0.7rem; margin-bottom:4px; }
+.research-summary dd { overflow-wrap:anywhere; font-size:0.8rem; }
+.research-count { font-family:'IBM Plex Mono',monospace; font-size:1.25rem; }
+.research-summary a, .stock-chapter a { color:var(--blue); }
+.chapter-subheading { margin:20px 0 12px; font-size:0.9rem; }
+.valuation-intro { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-bottom:16px; }
+.valuation-checks { list-style:none; display:grid; gap:10px; }
+.valuation-checks li { padding:10px 12px; background:var(--bg-secondary); border-radius:4px; font-size:0.8rem; }
+.check-result { display:inline-block; min-width:85px; font-weight:600; }
+.check-yes { color:var(--green); }
+.check-no { color:var(--yellow); }
+.check-unknown { color:var(--text-secondary); }
+.value-comparison { padding:16px; border:1px solid var(--border); border-radius:6px; background:var(--bg-secondary); }
+.value-comparison h4 { margin-bottom:12px; font-size:0.95rem; }
+.value-comparison-row { margin-top:12px; font-size:0.8rem; }
+.value-comparison-row strong { float:right; font-family:'IBM Plex Mono',monospace; }
+.value-comparison-track { height:14px; margin-top:6px; background:var(--bg-primary); border-radius:4px; overflow:hidden; }
+.value-comparison-fill { height:100%; background:var(--blue); border-radius:4px; }
+.value-comparison-fill.model { background:var(--green); }
+.valuation-model-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr)); gap:12px; }
+.valuation-model-grid .value { font-size:1.4rem; color:var(--green); }
+.chapter-scatter { display:block; width:100%; height:auto; max-height:350px; margin-top:12px; }
+.chapter-scatter text { fill:var(--text-secondary); font-family:'IBM Plex Mono',monospace; font-size:11px; }
+@media (max-width:1100px) { .research-summary, .valuation-intro { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:480px) { .chapter-growth-row { grid-template-columns:95px minmax(0,1fr) 55px; gap:6px; font-size:0.65rem; } }
 
 /* 52W RANGE */
 .range-bar { margin:16px 0; }
@@ -138,7 +205,17 @@ body { background:var(--bg-primary); color:var(--text-primary); font-family:'Int
 ::-webkit-scrollbar-thumb:hover { background:var(--text-dim); }
 
 /* RESPONSIVE */
-@media (max-width:768px) { .sidebar { display:none; } .topbar .ticker-tape { display:none; } }
+@media (max-width:1100px) {
+  .overview-summary { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width:768px) {
+  .sidebar { display:none; }
+  .topbar .ticker-tape { display:none; }
+  .topbar { flex-wrap:wrap; gap:8px; }
+  .topbar .brand { flex-basis:100%; }
+  .search-box { flex:1; min-width:0; }
+  .search-box input { flex:1; width:0; min-width:0; }
+}
 
 /* GROWTH + CASH FLOW */
 .gc-intro { color:var(--text-secondary); line-height:1.65; max-width:1100px; }
@@ -176,9 +253,6 @@ body { background:var(--bg-primary); color:var(--text-primary); font-family:'Int
   .gc-mobile-nav { display:block; color:var(--green); text-decoration:none; padding:8px 20px; border-bottom:1px solid var(--border); }
   .gc-formulas { grid-template-columns:1fr; }
   .gc-controls > label { max-width:100%; }
-  body:has(#gc-chart) .topbar { flex-wrap:wrap; gap:8px; }
-  body:has(#gc-chart) .search-box { width:100%; }
-  body:has(#gc-chart) .search-box input { flex:1; width:0; }
 }
 </style>
 </head>
@@ -197,13 +271,13 @@ body { background:var(--bg-primary); color:var(--text-primary); font-family:'Int
 
 <!-- TOP BAR -->
 <div class="topbar">
-  <div class="brand">未来資産 808<div style="font-size:0.55rem; font-weight:400; color:var(--text-secondary); letter-spacing:0.5px; margin-top:1px;">Mirai Shisan — your future wealth</div></div>
-  <div class="market-status" id="market-status">MARKET CLOSED</div>
-  <div class="ticker-tape" id="ticker-tape"></div>
+  <div class="brand">未来資産 808<div class="brand-tagline">Mirai Shisan — your future wealth</div></div>
   <div class="search-box">
     <input type="text" id="search-input" placeholder="Search ticker or company ( / )">
     <kbd>/</kbd>
   </div>
+  <div class="market-status" id="market-status">MARKET CLOSED</div>
+  <div class="ticker-tape" id="ticker-tape"></div>
 </div>
 
 <!-- LAYOUT -->
@@ -1438,6 +1512,7 @@ function setupQuickTickers() {
 // VIEW ROUTER
 // ============================================
 function loadView(view) {
+  stockChapterCleanup?.();
   const main = document.getElementById('main-content');
   switch(view) {
     case 'overview': renderOverview(main); break;
@@ -1721,15 +1796,486 @@ function renderOverview(container) {
   renderStockDetail(container, 'NVDA');
 }
 
+// BEGIN STOCK CHAPTERS
+const STOCK_CHAPTERS = [
+  { id:'valuation', title:'Valuation', question:'What is the market paying for this business?' },
+  { id:'future-growth', title:'Future Growth', question:'What growth is expected, rather than already reported?' },
+  { id:'past-performance', title:'Past Performance', question:'How has the business performed?' },
+  { id:'financial-health', title:'Financial Health', question:'What do liquidity, leverage and profitability tell us?' },
+  { id:'dividend', title:'Dividend', question:'What does the company distribute to shareholders?' },
+  { id:'management', title:'Management', question:'Who runs the business, and how are they compensated?' },
+  { id:'ownership', title:'Ownership', question:'Who owns the shares, and how is ownership changing?' },
+  { id:'trading-risk', title:'Trading & Risk', question:'What do trend and daily volatility say about this ticker?' }
+];
+let stockChapterCleanup = null;
+
+function stockMetricValue(value, kind = 'multiple') {
+  if (!Number.isFinite(value)) return 'Unavailable';
+  const digits = kind === 'price' ? 2 : 1;
+  const number = value.toLocaleString('en-US', { minimumFractionDigits:digits, maximumFractionDigits:digits });
+  if (kind === 'percent' || kind === 'growth') return `${number}%`;
+  if (kind === 'price') return `$${number}`;
+  if (kind === 'number') return number;
+  return `${number}x`;
+}
+
+function stockChapterData(state) {
+  const m = state.metric || {};
+  const metric = (label, value, kind, detail) => ({ label, value, kind, detail });
+  const targets = state.targets;
+  const upside = targets && state.quote?.c > 0 ? (targets.mid / state.quote.c - 1) * 100 : null;
+  const chapters = {
+    valuation: {
+      metrics: [
+        metric('P/E (TTM)', m.peTTM, 'multiple', 'Reported trailing earnings; not a forward P/E.'),
+        metric('P/E (normalized annual)', m.peNormalizedAnnual, 'multiple', 'Normalized annual earnings; a different basis from TTM.'),
+        metric('Price / sales (TTM)', m.psTTM, 'multiple', 'Share price relative to trailing revenue per share.'),
+        metric('Price / book (annual)', m.pbAnnual, 'multiple', 'Provider-reported annual book value basis; not fund NAV.'),
+        metric('Analyst midpoint target', targets?.mid, 'price', 'Median target, or average when no median is supplied; not intrinsic fair value.'),
+        metric('To analyst midpoint', upside, 'percent', 'Midpoint target / current quote - 1; an estimate, not a promised return.')
+      ],
+      note:'Multiples alone do not establish whether a stock is cheap. Negative earnings or book value can make their multiples not meaningful.',
+      source:'Finnhub Basic Financials (reported multiples); StockAnalysis analyst targets (estimates).'
+    },
+    'future-growth': [state.forward?.thisYear, state.forward?.nextYear].some(Number.isFinite) ? {
+      metrics: [
+        metric('Consensus EPS: provider this year', state.forward.thisYear, 'number', 'Provider annual forecast slot; fiscal-year dates are not exposed by the current parser. Reporting-currency basis.'),
+        metric('Consensus EPS: provider next year', state.forward.nextYear, 'number', 'Next provider annual forecast slot; not a verified multi-year series.'),
+        metric('Implied consensus EPS change', state.forward.thisYear > 0 && Number.isFinite(state.forward.nextYear) ? (state.forward.nextYear / state.forward.thisYear - 1) * 100 : null, 'growth', 'Next-year EPS / this-year EPS - 1. Unavailable when the comparison EPS is zero/negative or a forecast is missing; not historical growth.')
+      ],
+      note:'Revenue forecasts, estimate-revision history, analyst counts and verified forecast-year labels remain unavailable. These EPS inputs are the same forecast slots already used by the Watchlist valuation calculation.',
+      source:'StockAnalysis annual consensus EPS fields (estimates, not reported results).'
+    } : {
+      empty:'Forecast revenue and EPS growth are unavailable in the currently connected basic-financials feed. Historical growth belongs in Past Performance below, not in this chapter.',
+      note:'A sourced analyst forecast series, its forecast period and analyst coverage are needed before this section can be populated.'
+    },
+    'past-performance': {
+      metrics: [
+        metric('Revenue growth (TTM YoY)', m.revenueGrowthTTMYoy, 'growth', 'Trailing twelve months versus the preceding twelve months.'),
+        metric('EPS growth (TTM YoY)', m.epsGrowthTTMYoy, 'growth', 'Reported trailing EPS growth; not an analyst forecast.'),
+        metric('Revenue growth (quarter YoY)', m.revenueGrowthQuarterlyYoy, 'growth', 'Latest quarter versus the same quarter a year earlier.'),
+        metric('Net profit margin (TTM)', m.netProfitMarginTTM, 'percent', 'Trailing net income as a percentage of revenue.')
+      ],
+      note:'Reported growth can be distorted by small or negative comparison-period earnings. No trend is inferred from a single growth rate.',
+      source:'Finnhub Basic Financials; TTM and quarterly periods are labeled separately.'
+    },
+    'financial-health': {
+      metrics: [
+        metric('Current ratio (annual)', m.currentRatioAnnual, 'multiple', 'Current assets / current liabilities; annual reporting basis.'),
+        metric('Debt / equity (annual)', m['totalDebt/totalEquityAnnual'], 'multiple', 'Provider-reported ratio, not a percentage; negative equity requires care.'),
+        metric('Return on equity (TTM)', m.roeTTM, 'percent', 'Profitability relative to equity; not a solvency score.'),
+        metric('Return on assets (TTM)', m.roaTTM, 'percent', 'Profitability relative to assets.'),
+        metric('Return on invested capital (TTM)', m.roicTTM, 'percent', 'Provider-reported return on invested capital; no inferred industry benchmark.')
+      ],
+      note:'This is a compact ratio snapshot, not a complete balance-sheet assessment. Cash balances, debt maturities, interest coverage and a verified ROCE series are not yet connected.',
+      source:'Finnhub Basic Financials. Annual liquidity/leverage and trailing profitability use different reporting periods.'
+    },
+    dividend: {
+      metrics: [
+        metric('Indicated annual yield', m.dividendYieldIndicatedAnnual, 'percent', 'Indicated dividend yield; not a forecast of total return.'),
+        metric('Earnings payout (TTM)', m.payoutRatioTTM, 'percent', 'Provider-reported earnings payout ratio; not a free-cash-flow payout ratio.')
+      ],
+      note:'A reported 0% yield is shown as zero, not missing data. Missing yield does not establish that the company pays no dividend. Dividend history and cash-flow coverage are not yet connected.',
+      source:'Finnhub Basic Financials.'
+    },
+    management: {
+      empty:'Management data unavailable. Executive biographies, tenure, compensation and board composition are not connected in this version.',
+      note:'No management score is assigned without sourced governance data.'
+    },
+    ownership: {
+      empty:'Ownership data unavailable. Institutional holdings, insider ownership and insider transactions are not connected in this version.',
+      note:'No ownership percentages or buying/selling signals are inferred from price movements.'
+    },
+    'trading-risk': {
+      metrics: [
+        metric('Beta', m.beta, 'number', 'Market sensitivity; a historical estimate, not a daily trading range.'),
+        metric('ATR (14) dollars', state.technical?.atr, 'price', 'Wilder average true range from 14 completed daily true ranges.'),
+        metric('ATR (14) percent', state.technical?.atrPercent, 'percent', 'ATR / last completed daily close, not the live quote.'),
+        metric('50-day moving average', state.technical?.ma50, 'price', 'Same price-history calculation used by the Watchlist.'),
+        metric('200-day moving average', state.technical?.ma200, 'price', 'Requires at least 200 daily closes.'),
+        metric('RSI (14)', state.technical?.rsi, 'number', 'Same recent-gain/loss calculation used by the Watchlist.')
+      ],
+      note:'Technical indicators describe historical prices, not business value. ATR measures volatility, not direction.',
+      source:'Finnhub beta; existing Yahoo / StockAnalysis price-history pipeline for technical indicators.'
+    }
+  };
+  if (state.isFund) {
+    for (const [id, chapter] of Object.entries(chapters)) {
+      if (id === 'trading-risk') continue;
+      chapter.metrics = [];
+      chapter.empty = 'Company-level analysis is not applicable to this fund. Fund holdings, fees, distributions and reported NAV need a separate fund dashboard.';
+      chapter.note = '';
+      chapter.source = '';
+    }
+  }
+  return chapters;
+}
+
+function stockForwardEstimates(payload) {
+  const d = payload?.nodes?.[2]?.data;
+  const annual = d?.[3];
+  const read = key => {
+    const item = d?.[annual?.[key]];
+    const value = d?.[item?.this];
+    return Number.isFinite(value) ? value : null;
+  };
+  return { thisYear:read('epsThis'), nextYear:read('epsNext') };
+}
+
+function stockValuationModels(state) {
+  const result = { models:[], value:null, note:'Model estimates unavailable until price, earnings and currency inputs are available.' };
+  const m = state.metric;
+  const price = state.quote?.c;
+  if (state.isFund || !m || !(price > 0) || !state.profile) return result;
+  const archetype = getArchetype(state.ticker, false, state.profile.finnhubIndustry);
+  const currency = state.profile.currency;
+  const fx = currency === 'USD' ? 1 : FX_RATES[currency];
+  const book = Number.isFinite(m.bookValuePerShareAnnual) && fx > 0 ? m.bookValuePerShareAnnual / fx : null;
+  const forward = state.forward || {};
+  const peg = getValidatedPeg(m, price, forward.thisYear, forward.nextYear);
+  let eps = forward.thisYear > 0 ? forward.thisYear : forward.nextYear > 0 ? forward.nextYear : m.epsNormalizedAnnual;
+  const epsSource = forward.thisYear > 0 ? 'provider this-year consensus' : forward.nextYear > 0 ? 'provider next-year consensus' : 'normalized annual reported EPS';
+  const growth = forward.thisYear > 0 && forward.nextYear > 0 ? (forward.nextYear / forward.thisYear - 1) * 100
+    : peg.source?.startsWith('Finnhub') && peg.value > 0 && m.peNormalizedAnnual > 0 ? m.peNormalizedAnnual / peg.value
+    : Number.isFinite(m.epsGrowthTTMYoy) ? m.epsGrowthTTMYoy : 8;
+  const growthSource = forward.thisYear > 0 && forward.nextYear > 0 ? 'consensus EPS change'
+    : peg.source?.startsWith('Finnhub') && peg.value > 0 && m.peNormalizedAnnual > 0 ? 'provider PEG-implied'
+    : Number.isFinite(m.epsGrowthTTMYoy) ? 'reported TTM EPS growth, not a forecast' : 'Assumption: 8%';
+  const add = (label, value, detail) => {
+    if (Number.isFinite(value) && value > 0) result.models.push({ label, value, detail });
+  };
+  if (archetype === 'nav') {
+    add('Book / NAV estimate', book, 'Existing Watchlist book-value method for this business type.');
+  } else if (archetype === 'book') {
+    add('ROE-justified book value', justifiedBookFV(m.roeTTM ?? m.roeRfy, price, m.pbAnnual)?.fv, 'Existing bank/insurer model: required return 10%, terminal growth 4%; fair P/B capped at 0.3-4x.');
+  } else if (archetype === 'yield') {
+    const ddm = gordonDDM(m.dividendYieldIndicatedAnnual, price, Number.isFinite(m.epsGrowthTTMYoy) ? m.epsGrowthTTMYoy / 100 : null);
+    add('Dividend-discount estimate', ddm?.fv, 'Existing Gordon model: required return 9%, dividend growth clamped to 2-5% (4% when missing).');
+  }
+  if (!result.models.length && eps > 0 && fx > 0) {
+    eps /= fx;
+    if (archetype === 'franchise') {
+      const model = franchiseEarningsFV(eps, growth);
+      add('Earnings DCF', model?.dcfFV, 'Existing 5-year earnings-proxy DCF.');
+      add('Normalized earnings multiple', model?.multipleFV, `Existing franchise P/E assumption: ${model?.normalizedPE.toFixed(1)}x.`);
+      result.value = model?.fv ?? null;
+    } else {
+      const growthTier = m.peNormalizedAnnual > 25;
+      const dcf = earningsDCF(eps, growth, growthTier);
+      if (dcf > 0 && dcf < price * 10) add('Earnings DCF', dcf, `Existing ${growthTier ? '10' : '5'}-year earnings-proxy DCF; not a cash-flow-statement DCF.`);
+      if (!growthTier && book > 0) add('Graham number', Math.sqrt(22.5 * eps * book), 'sqrt(22.5 x EPS x book value); not applied to the growth tier.');
+      if (growth > 0) add('PEG-based estimate', Math.min(growth, growthTier ? 60 : 40) * eps, `Growth-based P/E capped at ${growthTier ? 60 : 40}x, as in the Watchlist.`);
+    }
+  }
+  if (!result.value && result.models.length) result.value = result.models.reduce((sum, item) => sum + item.value, 0) / result.models.length;
+  const earningsBased = result.models.some(model => /Earnings DCF|Graham|PEG-based|Normalized earnings/.test(model.label));
+  const inputs = earningsBased
+    ? `EPS basis: ${epsSource}${fx > 0 && fx !== 1 ? `; reporting-currency conversion ${currency} to USD` : ''}. Growth input: ${stockMetricValue(growth, 'percent')} (${growthSource}). ${result.models.some(model => model.label === 'Earnings DCF') ? 'Earnings DCF assumptions: 10% discount, 3% terminal growth; initial growth clamped to -20% to 50%.' : ''}`
+    : 'Inputs and assumptions are shown on the applicable model card.';
+  result.note = result.models.length
+    ? `Existing Watchlist model helpers; ${archetype} business type. ${inputs} ${archetype === 'franchise' ? 'Blend weights: 25% DCF / 75% normalized multiple.' : result.models.length > 1 ? 'Multiple applicable model outputs use an arithmetic mean.' : ''} ${archetype === 'cyclical' ? 'Caution: cyclical earnings can distort these estimates.' : ''}`
+    : 'Model estimate unavailable: missing positive earnings, usable reporting-currency conversion or applicable model inputs.';
+  return result;
+}
+
+function stockValueComparison(price, value) {
+  if (!(Number.isFinite(price) && price > 0 && Number.isFinite(value) && value > 0)) {
+    return '<div class="chapter-empty">Price-versus-model comparison unavailable until a valid quote and applicable model estimate are available.</div>';
+  }
+  const discount = (1 - price / value) * 100;
+  const scale = Math.max(price, value) * 1.15;
+  return `<div class="value-comparison"><h4>${stockMetricValue(Math.abs(discount), 'percent')} ${discount >= 0 ? 'below' : 'above'} our model estimate</h4>
+    ${[{label:'Current price', value:price, css:''}, {label:'Model estimate', value, css:' model'}].map(row => `<div class="value-comparison-row">${row.label}<strong>${stockMetricValue(row.value, 'price')}</strong><div class="value-comparison-track" aria-hidden="true"><div class="value-comparison-fill${row.css}" style="width:${row.value / scale * 100}%"></div></div></div>`).join('')}
+    <p class="chapter-source">Difference uses the model estimate as its denominator. A model is an assumption-sensitive estimate, not an observable fair price.</p></div>`;
+}
+
+function stockValuationMarkup(state) {
+  const valuation = stockValuationModels(state);
+  const price = state.quote?.c;
+  const value = valuation.value;
+  const median = state.macrotrends?.median5Y;
+  const m = state.metric || {};
+  const forward = state.forward || {};
+  const fx = state.profile?.currency === 'USD' ? 1 : FX_RATES[state.profile?.currency];
+  const forwardEPS = fx > 0 && Number.isFinite(forward.thisYear) ? forward.thisYear / fx : null;
+  const forwardEPSNext = fx > 0 && Number.isFinite(forward.nextYear) ? forward.nextYear / fx : null;
+  const peg = getValidatedPeg(m, price, forwardEPS, forwardEPSNext);
+  const checks = [
+    {label:'Price below our model estimate', value:price > 0 && value > 0 ? price < value : null},
+    {label:'At least 20% below our model estimate', value:price > 0 && value > 0 ? price <= value * 0.8 : null},
+    {label:'Price below analyst midpoint', value:price > 0 && state.targets ? price < state.targets.mid : null},
+    {label:'Normalized annual P/E below 5Y historical median', value:m.peNormalizedAnnual > 0 && median > 0 ? m.peNormalizedAnnual < median : null},
+    {label:'Peer and industry valuation comparisons', value:null}
+  ];
+  const comparisons = [
+    {label:'P/E (TTM)', value:m.peTTM, note:'Price relative to trailing earnings.'},
+    {label:'P/E (normalized annual)', value:m.peNormalizedAnnual, note:'Same reported basis used by the Watchlist; distinct from TTM.'},
+    {label:'P/E (forward consensus)', value:price > 0 && forwardEPS > 0 ? price / forwardEPS : null, note:'Current USD quote / provider this-year forecast EPS; reporting-currency conversion applied when needed.'},
+    {label:'PEG (validated)', value:peg.value, note:peg.tooltip},
+    {label:'Price / free cash flow (TTM)', value:m.pfcfShareTTM, note:'Provider-reported trailing price / free cash flow.'},
+    {label:'Price / sales (TTM)', value:m.psTTM, note:'Price relative to trailing revenue per share.'},
+    {label:'Price / book (annual)', value:m.pbAnnual, note:'Annual book-value basis, not fund NAV.'},
+    {label:'Price / operating cash flow', value:null},
+    {label:'EV / EBITDA', value:null}
+  ];
+  const availableMultiples = comparisons.filter(item => Number.isFinite(item.value));
+  const missingMultiples = comparisons.filter(item => !Number.isFinite(item.value)).map(item => item.label);
+  return `<div class="valuation-intro"><div><h4 class="chapter-subheading">Valuation at a glance</h4><ul class="valuation-checks">${checks.map(check => `<li><span class="check-result ${check.value === null ? 'check-unknown' : check.value ? 'check-yes' : 'check-no'}">${check.value === null ? 'Unavailable' : check.value ? 'Yes' : 'No'}</span>${check.label}</li>`).join('')}</ul><p class="chapter-source">Transparent comparisons, not a proprietary score. "No" is a comparison result, not a sell recommendation.</p></div>${stockValueComparison(price, value)}</div>
+    <h4 class="chapter-subheading">Model estimates</h4>
+    ${valuation.models.length ? `<div class="valuation-model-grid">${[...valuation.models, {label:'Selected model / blend', value, detail:'Uses applicable existing business-type models, not analyst targets.'}].map(model => `<div class="stat-item"><div class="label">${model.label}</div><div class="value">${stockMetricValue(model.value, 'price')}</div><p class="chapter-source">${gcEscape(model.detail)}</p><p class="chapter-note">${price > 0 ? `${stockMetricValue((model.value / price - 1) * 100, 'percent')} from current price` : 'Current price unavailable'}</p></div>`).join('')}</div>` : '<div class="chapter-empty">No applicable model estimate available.</div>'}
+    <p class="chapter-note">${gcEscape(valuation.note)}</p>
+    <h4 class="chapter-subheading">Multiple breakdown</h4><div class="chapter-metrics">${availableMultiples.map(item => `<div class="stat-item"><div class="label">${item.label}</div><div class="value">${stockMetricValue(item.value)}</div>${item.note ? `<p class="chapter-source">${gcEscape(item.note)}</p>` : ''}</div>`).join('')}</div>
+    <p class="chapter-source">${missingMultiples.length ? `Unavailable ratios: ${missingMultiples.join(', ')}. ` : ''}Industry and sector benchmarks are not connected. Negative earnings or book-value multiples are not meaningful cheap/expensive comparisons.</p>
+    <p class="chapter-note">Watchlist historical reference: normalized annual P/E ${stockMetricValue(m.peNormalizedAnnual)} versus Macrotrends 5Y median ${stockMetricValue(median)}. These are different providers and may use different earnings definitions; this is context, not a like-for-like benchmark. No sparklines are drawn without a sourced history.</p>
+    ${stockRatioHistoryMarkup(state)}`;
+}
+
+function stockRatioHistoryMarkup(state) {
+  const points = state.macrotrends?.history || [];
+  const source = `https://www.macrotrends.net/stocks/charts/${encodeURIComponent(state.ticker)}/x/pe-ratio`;
+  const heading = '<h4 class="chapter-subheading">Historical P/E: context, not a valuation backtest</h4>';
+  if (points.length < 2) return `${heading}<p class="chapter-note">A usable historical P/E series is unavailable. <a href="${source}" target="_blank" rel="noopener noreferrer">Open Macrotrends ratio history</a>.</p>`;
+  const first = Date.parse(points[0].date);
+  const last = Date.parse(points.at(-1).date);
+  const high = Math.max(...points.map(point => point.pe)) * 1.1;
+  const x = point => 65 + (Date.parse(point.date) - first) / (last - first) * 510;
+  const y = value => 155 - value / high * 125;
+  const median = state.macrotrends.median5Y;
+  return `${heading}<svg class="chapter-scatter" viewBox="0 0 600 195" role="img" aria-label="Source-reported positive P/E observations over the available last five years">
+    <path d="M65 30V155H575" stroke="var(--border)" fill="none"/>
+    <path d="M65 ${y(median)}H575" stroke="var(--text-secondary)" stroke-dasharray="4 4"/>
+    <polyline points="${points.map(point => `${x(point)},${y(point.pe)}`).join(' ')}" fill="none" stroke="var(--blue)" stroke-width="2"/>
+    ${points.map(point => `<circle cx="${x(point)}" cy="${y(point.pe)}" r="3" fill="var(--blue)"><title>${point.date}: ${stockMetricValue(point.pe)}</title></circle>`).join('')}
+    <text x="60" y="34" text-anchor="end">${stockMetricValue(high)}</text><text x="60" y="155" text-anchor="end">0x</text>
+    <text x="65" y="180">${points[0].date}</text><text x="575" y="180" text-anchor="end">${points.at(-1).date}</text>
+  </svg><p class="chapter-source">Source: <a href="${source}" target="_blank" rel="noopener noreferrer">Macrotrends P/E history</a>. ${points.length} available source observations; dashed line = median ${stockMetricValue(median)}. Positive P/E below 1000x only, consistent with the Watchlist filter; missing, negative and filtered values are not plotted as zero. Lines connect available observations, which may have gaps. This is historical provider-reported P/E, not historical Mirai fair value.</p>`;
+}
+
+function stockCashFlowMarkup(state) {
+  if (state.isFund) return '';
+  const snapshot = JSON.parse(document.getElementById('growth-cash-snapshot').textContent);
+  const item = snapshot.entries?.find(entry => entry.ticker === state.ticker);
+  if (!gcEligiblePoint(item || {})) return `<h4 class="chapter-subheading">Growth + Cash Flow</h4><div class="chapter-empty">${gcEscape(item?.excludedReason || item?.error || 'No eligible snapshot for this ticker; awaiting supported reported financials.')}</div>`;
+  const p = item.point;
+  const peers = snapshot.entries.filter(gcEligiblePoint);
+  const xDomain = gcDomain(peers.map(entry => entry.point.growth), false);
+  const yDomain = gcDomain(peers.map(entry => entry.point.cashRatio), false);
+  const x = value => 65 + (value - xDomain[0]) / (xDomain[1] - xDomain[0]) * 470;
+  const y = value => 235 - (value - yDomain[0]) / (yDomain[1] - yDomain[0]) * 195;
+  const xMedian = gcMedian(peers.map(entry => entry.point.growth));
+  const yMedian = gcMedian(peers.map(entry => entry.point.cashRatio));
+  const warning = [
+    item.status === 'retained' ? `Retained after refresh failure: ${item.error || 'latest refresh failed'}.` : '',
+    Date.now() - Date.parse(p.periodEnd) > 183 * 86400000 ? 'Financial period is over six months old.' : ''
+  ].filter(Boolean).join(' ');
+  const source = `https://stockanalysis.com/stocks/${encodeURIComponent(state.ticker.toLowerCase())}/financials/?p=quarterly`;
+  return `<h4 class="chapter-subheading">Growth + Cash Flow: the business behind the price</h4>
+    <div class="chapter-metrics">${[
+      ['TTM revenue growth', p.growth], ['TTM FCF / prior-year revenue', p.cashRatio]
+    ].map(([label, value]) => `<div class="stat-item"><div class="label">${label}</div><div class="value">${stockMetricValue(value, 'percent')}</div></div>`).join('')}</div>
+    <svg class="chapter-scatter" viewBox="0 0 600 285" role="img" aria-label="${gcEscape(state.ticker)} highlighted against ${peers.length} eligible snapshot companies; full range, not a valuation score">
+      <rect x="65" y="40" width="470" height="195" fill="var(--bg-secondary)" stroke="var(--border)"/>
+      <path d="M${x(xMedian)} 40V235 M65 ${y(yMedian)}H535" stroke="var(--text-dim)" stroke-dasharray="4 4"/>
+      ${peers.filter(entry => entry.ticker !== state.ticker).map(entry => `<circle cx="${x(entry.point.growth)}" cy="${y(entry.point.cashRatio)}" r="2" fill="var(--blue)" opacity="0.35"/>`).join('')}
+      <circle cx="${x(p.growth)}" cy="${y(p.cashRatio)}" r="6" fill="var(--yellow)" stroke="var(--text-primary)"/>
+      <text x="65" y="255">${gcPercent(xDomain[0])}</text><text x="535" y="255" text-anchor="end">${gcPercent(xDomain[1])}</text>
+      <text x="58" y="45" text-anchor="end">${gcPercent(yDomain[1])}</text><text x="58" y="235" text-anchor="end">${gcPercent(yDomain[0])}</text>
+      <text x="300" y="278" text-anchor="middle">TTM revenue growth</text><text transform="translate(15 140) rotate(-90)" text-anchor="middle">FCF / prior revenue</text>
+    </svg>
+    <p class="chapter-note">Yellow = ${gcEscape(state.ticker)}; blue = eligible snapshot companies; dashed lines = cohort medians. Full-range axes show every eligible value. This is the existing business-performance screen, not an investment score.</p>
+    <p class="chapter-source">FCF = operating cash flow - capital expenditures. Vertical ratio = current TTM FCF / prior-year TTM revenue, NOT standard FCF margin. Current revenue: ${gcEscape(p.revenueTTM)}; prior revenue: ${gcEscape(p.priorRevenueTTM)}; FCF: ${gcEscape(p.fcfTTM)} (${gcEscape(p.currency)} ${gcEscape(p.units)}).<br>Current quarter ends: ${p.currentQuarterEnds.map(gcDateLabel).join(' / ')}. Prior quarter ends: ${p.priorQuarterEnds.map(gcDateLabel).join(' / ')}.<br>Source: <a href="${source}" target="_blank" rel="noopener noreferrer">StockAnalysis quarterly statements</a>; retrieved ${gcEscape(item.retrievedAt)}. ${gcEscape(warning)}</p>`;
+}
+
+function updateResearchSummary(container, state) {
+  const profile = state.profile || {};
+  const data = stockChapterData(state);
+  const metrics = Object.values(data).flatMap(chapter => chapter.metrics || []);
+  const count = metrics.filter(item => Number.isFinite(item.value)).length;
+  const facts = [
+    ['Company', profile.name], ['Industry', profile.finnhubIndustry], ['Country', profile.country],
+    ['Exchange', profile.exchange], ['Reporting currency', profile.currency], ['IPO date', profile.ipo]
+  ];
+  const root = container.querySelector('#stock-research-summary');
+  root.innerHTML = `<section class="panel"><div class="panel-header"><h3>Company &amp; Research Snapshot</h3></div><div class="panel-body"><dl>${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${gcEscape(value || 'Unavailable')}</dd></div>`).join('')}</dl><p class="chapter-note">Start with valuation, distinguish reported growth from forecasts, then review liquidity, distributions and trading risk.</p><p class="chapter-source">Source: Finnhub company profile. Business description and latest-news feeds are not connected.</p></div></section>
+    <section class="panel"><div class="panel-header"><h3>Research Coverage, Not a Rating</h3></div><div class="panel-body"><p class="chapter-question"><strong class="research-count">${count}/${metrics.length}</strong> core chapter metrics available</p><p class="chapter-note">${state.isFund ? 'Company chapters are not applicable to funds.' : 'Unavailable metrics are not zeroes or failed quality checks. Forecast, management and ownership coverage is shown in its chapter.'}</p><p class="chapter-source">No composite investment score or AI-generated recommendation is assigned.</p></div></section>`;
+}
+
+function readStockValueHistory(ticker) {
+  try {
+    const stored = localStorage.getItem(`mirai-value-history-v1:${ticker}`);
+    const points = stored ? JSON.parse(stored) : [];
+    if (!Array.isArray(points) || points.some(point =>
+      !/^\d{4}-\d{2}-\d{2}$/.test(point.day) || !Number.isFinite(Date.parse(point.day)) || !Number.isFinite(point.price) || point.price <= 0 ||
+      !Number.isFinite(point.estimate) || point.estimate <= 0)) throw new Error('Stored observations are invalid');
+    if (new Set(points.map(point => point.day)).size !== points.length) throw new Error('Stored observation dates are duplicated');
+    return { points:points.sort((a, b) => a.day.localeCompare(b.day)).slice(-400), error:'' };
+  } catch (error) {
+    console.warn(`Local valuation history unavailable for ${ticker}:`, error.message);
+    return { points:[], error:'Local valuation history could not be read. Browser storage may be disabled or its saved data may be invalid.' };
+  }
+}
+
+function saveStockValueObservation(state) {
+  if (state.isFund) return '';
+  const valuation = stockValuationModels(state);
+  if (!(valuation.value > 0) || !(state.quote?.c > 0)) return '';
+  const history = readStockValueHistory(state.ticker);
+  if (history.error) return history.error;
+  const day = new Date().toISOString().slice(0, 10);
+  const point = {
+    day, price:state.quote.c, estimate:valuation.value, method:valuation.note,
+    observedAt:new Date().toISOString(), modelVersion:'mirai-models-v1'
+  };
+  const points = [...history.points.filter(item => item.day !== day), point].sort((a, b) => a.day.localeCompare(b.day)).slice(-400);
+  try {
+    localStorage.setItem(`mirai-value-history-v1:${state.ticker}`, JSON.stringify(points));
+    return '';
+  } catch (error) {
+    console.warn(`Local valuation history could not be saved for ${state.ticker}:`, error.message);
+    return 'This observation could not be saved. Browser storage may be disabled or full.';
+  }
+}
+
+function stockValueHistoryMarkup(state) {
+  const history = readStockValueHistory(state.ticker);
+  const points = history.points;
+  const warning = state.historyError || history.error;
+  const heading = '<h4 class="chapter-subheading">Our model value history</h4>';
+  if (!points.length) return `${heading}<div class="chapter-empty">${gcEscape(warning || 'History starts with the first completed valid valuation viewed in this browser. No historical estimates have been backfilled.')}</div>`;
+  const values = points.flatMap(point => [point.price, point.estimate]);
+  const minimum = Math.min(...values);
+  const maximum = Math.max(...values);
+  const padding = Math.max((maximum - minimum) * 0.1, maximum * 0.02);
+  const low = minimum - padding, high = maximum + padding;
+  const firstTime = Date.parse(points[0].day);
+  const lastTime = Date.parse(points.at(-1).day);
+  const x = i => points.length === 1 ? 320 : 65 + (Date.parse(points[i].day) - firstTime) / (lastTime - firstTime) * 510;
+  const y = value => 155 - (value - low) / (high - low) * 125;
+  return `${heading}<svg class="chapter-scatter" viewBox="0 0 600 195" role="img" aria-label="Locally observed daily price and Mirai model estimates, not a backtest">
+    <path d="M65 30V155H575" stroke="var(--border)" fill="none"/>
+    ${[{key:'price', color:'var(--blue)'}, {key:'estimate', color:'var(--purple)'}].map(series => `
+      ${points.length > 1 ? `<polyline points="${points.map((point, i) => `${x(i)},${y(point[series.key])}`).join(' ')}" fill="none" stroke="${series.color}" stroke-width="2"/>` : ''}
+      ${points.map((point, i) => `<circle cx="${x(i)}" cy="${y(point[series.key])}" r="3" fill="${series.color}"><title>${point.day}: ${series.key} ${stockMetricValue(point[series.key], 'price')}</title></circle>`).join('')}`).join('')}
+    <text x="60" y="34" text-anchor="end">${stockMetricValue(high, 'price')}</text><text x="60" y="155" text-anchor="end">${stockMetricValue(low, 'price')}</text>
+    <text x="65" y="180">${points[0].day}</text><text x="575" y="180" text-anchor="end">${points.at(-1).day}</text>
+  </svg><p class="chapter-source">Blue = observed price; purple = our observed model estimate. ${points.length} daily observation${points.length === 1 ? '' : 's'}; dates are UTC. This browser only, at most 400 daily observations per ticker; the latest completed visit replaces today's observation. Lines connect available observations; missing days are not filled. No interpolation of old fundamentals or backfilled fair values. Clearing browser data removes this history. Different input coverage can change the model between observations.</p>${warning ? `<p class="stock-data-status">${gcEscape(warning)}</p>` : ''}`;
+}
+
+function stockSignalLabel(technical) {
+  const signal = getTechnicalSignal(technical);
+  return signal ? `${signal.code} - ${signal.label}` : 'Unavailable (requires sufficient daily price history)';
+}
+
+function stockGrowthChart(metric) {
+  const rows = [
+    { label:'Revenue TTM YoY', value:metric?.revenueGrowthTTMYoy },
+    { label:'EPS TTM YoY', value:metric?.epsGrowthTTMYoy }
+  ].filter(row => Number.isFinite(row.value));
+  if (!rows.length) return '';
+  const scale = Math.max(20, ...rows.map(row => Math.abs(row.value)));
+  return `<div class="chapter-growth" role="group" aria-label="Reported trailing growth comparison">${rows.map(row => {
+    const width = Math.abs(row.value) / scale * 50;
+    return `<div class="chapter-growth-row"><span>${row.label}</span><div class="chapter-growth-track" aria-hidden="true"><div class="chapter-growth-fill${row.value < 0 ? ' negative' : ''}" style="left:${row.value < 0 ? 50 - width : 50}%;width:${width}%"></div></div><span>${stockMetricValue(row.value, 'growth')}</span></div>`;
+  }).join('')}</div><p class="chapter-source">Bar center = 0%; endpoints = ${stockMetricValue(-scale, 'percent')} and ${stockMetricValue(scale, 'percent')}. Reported figures, not forecasts.</p>`;
+}
+
+function stockChaptersMarkup() {
+  return `<div class="stock-chapters">
+    <nav class="stock-chapter-nav" aria-label="Stock analysis chapters">
+      ${STOCK_CHAPTERS.map((chapter, i) => `<a href="#stock-chapter-${chapter.id}"${i === 0 ? ' aria-current="location"' : ''}><span class="chapter-number">${i + 1}</span>${chapter.title}</a>`).join('')}
+    </nav>
+    ${STOCK_CHAPTERS.map((chapter, i) => `<section class="panel stock-chapter" id="stock-chapter-${chapter.id}" aria-labelledby="stock-heading-${chapter.id}">
+      <div class="panel-header"><h3 id="stock-heading-${chapter.id}" tabindex="-1"><span class="chapter-number">${i + 1}</span> ${chapter.title}</h3><span class="chapter-status" data-chapter-status></span></div>
+      <div class="panel-body" data-chapter-body></div>
+    </section>`).join('')}
+  </div>`;
+}
+
+function updateStockChapters(container, state) {
+  updateResearchSummary(container, state);
+  const data = stockChapterData(state);
+  for (const chapter of STOCK_CHAPTERS) {
+    const section = container.querySelector(`#stock-chapter-${chapter.id}`);
+    if (!section) continue;
+    const content = data[chapter.id];
+    const metrics = content.metrics || [];
+    const available = metrics.filter(item => Number.isFinite(item.value)).length;
+    const loading = metrics.length && state.metricStatus === 'loading';
+    section.querySelector('[data-chapter-status]').textContent = state.isFund ? 'Not applicable'
+      : loading ? 'Loading data...' : metrics.length ? `${available}/${metrics.length} metrics available` : 'Data unavailable';
+    section.querySelector('[data-chapter-body]').innerHTML = `
+      <p class="chapter-question">${chapter.question}</p>
+      ${content.empty ? `<div class="chapter-empty">${content.empty}</div>` : ''}
+      ${metrics.length && chapter.id !== 'valuation' ? `<div class="chapter-metrics">${metrics.map(item => `<div class="stat-item"><div class="label">${item.label}</div><div class="value">${stockMetricValue(item.value, item.kind)}</div><p class="chapter-source">${item.detail}</p></div>`).join('')}</div>` : ''}
+      ${chapter.id === 'past-performance' && !state.isFund ? stockGrowthChart(state.metric) : ''}
+      ${chapter.id === 'past-performance' ? stockCashFlowMarkup(state) : ''}
+      ${chapter.id === 'valuation' && !state.isFund ? stockValuationMarkup(state) + stockValueHistoryMarkup(state) : ''}
+      ${chapter.id === 'trading-risk' ? `<p class="chapter-note">Watchlist signal: <strong>${gcEscape(stockSignalLabel(state.technical))}</strong>. Rule-based trend/momentum classification, not a recommendation. ${gcEscape(state.technical?.atrError || '')}</p>` : ''}
+      ${content.note ? `<p class="chapter-note">${content.note}</p>` : ''}
+      ${content.source ? `<p class="chapter-source">Source: ${content.source}${state.retrievedAt ? ` Retrieved ${gcEscape(state.retrievedAt)}. Retrieval time is not a financial statement date.` : ''}</p>` : ''}`;
+  }
+}
+
+function setupStockChapters(container) {
+  stockChapterCleanup?.();
+  const nav = container.querySelector('.stock-chapter-nav');
+  const links = [...nav.querySelectorAll('a')];
+  const sections = links.map(link => container.querySelector(link.getAttribute('href')));
+  const setActive = index => links.forEach((link, i) => {
+    if (i === index) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  });
+  let jump = null;
+  const sync = () => {
+    if (jump && Math.abs(container.scrollTop - jump.top) <= 2) {
+      setActive(jump.index);
+      return;
+    }
+    jump = null;
+    if (container.scrollTop + container.clientHeight >= container.scrollHeight - 2) {
+      setActive(sections.length - 1);
+      return;
+    }
+    const cutoff = Math.max(container.getBoundingClientRect().top, nav.getBoundingClientRect().top) + nav.offsetHeight + 16;
+    let active = 0;
+    sections.forEach((section, i) => { if (section.getBoundingClientRect().top <= cutoff) active = i; });
+    setActive(active);
+  };
+  const navigate = event => {
+    const link = event.target.closest('a');
+    const index = links.indexOf(link);
+    if (index < 0) return;
+    event.preventDefault();
+    const top = container.scrollTop + sections[index].getBoundingClientRect().top - container.getBoundingClientRect().top - nav.offsetHeight - 12;
+    jump = { index, top:Math.max(0,Math.min(top,container.scrollHeight - container.clientHeight)) };
+    container.scrollTo({ top:jump.top, behavior:'instant' });
+    sections[index].querySelector('h3').focus({ preventScroll:true });
+    setActive(index);
+  };
+  nav.addEventListener('click', navigate);
+  container.addEventListener('scroll', sync, { passive:true });
+  window.addEventListener('resize', sync);
+  stockChapterCleanup = () => {
+    nav.removeEventListener('click', navigate);
+    container.removeEventListener('scroll', sync);
+    window.removeEventListener('resize', sync);
+    stockChapterCleanup = null;
+  };
+}
+// END STOCK CHAPTERS
+
 // ============================================
 // RENDER: STOCK DETAIL
 // ============================================
 function renderStockDetail(container, ticker) {
+  stockChapterCleanup?.();
   container.innerHTML = `
-    <div class="panel">
+    <p class="stock-data-status" role="status" id="stock-data-status"></p>
+    <div class="overview-summary">
+    <div class="panel stock-summary">
       <div class="panel-body">
         <div class="stock-header">
-          <span class="ticker">${ticker}</span>
+          <span class="ticker">${gcEscape(ticker)}</span>
           <span class="company" id="company-name">Loading...</span>
           <span class="sector-badge" id="sector-badge">—</span>
         </div>
@@ -1749,38 +2295,42 @@ function renderStockDetail(container, ticker) {
       </div>
     </div>
 
+    <div class="panel key-statistics">
+      <div class="panel-header"><h3>Key Statistics</h3></div>
+      <div class="panel-body">
+        <div class="stats-grid" id="stats-grid">
+          <div class="stat-item"><div class="label">Market Cap</div><div class="value">—</div></div>
+          <div class="stat-item"><div class="label">P/E (TTM)</div><div class="value">—</div></div>
+          <div class="stat-item"><div class="label">P/E (normalized annual)</div><div class="value">—</div></div>
+          <div class="stat-item"><div class="label">EPS (TTM)</div><div class="value">—</div></div>
+          <div class="stat-item"><div class="label">Rev Growth (quarter YoY)</div><div class="value">—</div></div>
+          <div class="stat-item"><div class="label">Div Yield</div><div class="value">—</div></div>
+          <div class="stat-item"><div class="label">Ex-Div Date</div><div class="value">—</div></div>
+          <div class="stat-item"><div class="label">Next Earnings</div><div class="value">—</div></div>
+          <div class="stat-item"><div class="label">Beta</div><div class="value">—</div></div>
+          <div class="stat-item"><div class="label">Avg Volume</div><div class="value">—</div></div>
+          <div class="stat-item"><div class="label">52W High</div><div class="value">—</div></div>
+          <div class="stat-item"><div class="label">52W Low</div><div class="value">—</div></div>
+        </div>
+      </div>
+    </div>
+    </div>
+
     <div class="panel">
       <div class="panel-header"><h3>Price Chart</h3></div>
       <div class="panel-body" style="padding:0;">
         <div class="chart-container" id="tv-chart"></div>
       </div>
     </div>
-
-    <div class="panel">
-      <div class="panel-header"><h3>Key Statistics</h3></div>
-      <div class="panel-body">
-        <div class="stats-grid" id="stats-grid">
-          <div class="stat-item"><div class="label">Market Cap</div><div class="value">—</div></div>
-          <div class="stat-item"><div class="label">P/E (TTM)</div><div class="value">—</div></div>
-          <div class="stat-item"><div class="label">P/E (FWD)</div><div class="value">—</div></div>
-          <div class="stat-item"><div class="label">EPS</div><div class="value">—</div></div>
-          <div class="stat-item"><div class="label">Revenue Growth YoY</div><div class="value">—</div></div>
-          <div class="stat-item"><div class="label">Div Yield</div><div class="value">—</div></div>
-          <div class="stat-item"><div class="label">Ex-Div Date</div><div class="value">—</div></div>
-          <div class="stat-item"><div class="label">Next Earnings</div><div class="value">—</div></div>
-          <div class="stat-item"><div class="label">Beta</div><div class="value">—</div></div>
-          <div class="stat-item"><div class="label">Avg Volume</div><div class="value">—</div></div>
-          <div class="stat-item"><div class="label">FCF Margin</div><div class="value">—</div></div>
-          <div class="stat-item"><div class="label">Debt/Equity</div><div class="value">—</div></div>
-        </div>
-      </div>
-    </div>
+    <div class="research-summary" id="stock-research-summary"></div>
+    ${stockChaptersMarkup()}
   `;
 
+  setupStockChapters(container);
   renderPriceChart(ticker);
 
   // Fetch stock data
-  fetchStockData(ticker);
+  fetchStockData(ticker, container);
 }
 
 function movingAverage(values, period) {
@@ -1882,106 +2432,141 @@ async function renderPriceChart(ticker) {
 // ============================================
 // FETCH STOCK DATA (Finnhub + FMP)
 // ============================================
-async function fetchStockData(ticker) {
-  try {
-    // Quote from Finnhub
-    const quote = await finnhubFetch(`quote?symbol=${encodeURIComponent(ticker)}`);
-    
-    if (quote.c) {
-      document.getElementById('current-price').textContent = `$${quote.c.toFixed(2)}`;
-      const change = (quote.c - quote.pc).toFixed(2);
-      const pct = ((quote.c - quote.pc) / quote.pc * 100).toFixed(2);
-      const isUp = parseFloat(change) >= 0;
-      document.getElementById('price-change').textContent = `${isUp?'↑':'↓'} ${isUp?'+':''}${change} (${isUp?'+':''}${pct}%)`;
-      document.getElementById('price-change').className = `price-change ${isUp?'up':'down'}`;
-      document.getElementById('price-meta').textContent = `Last updated: ${new Date().toLocaleString()}`;
+function stockTargetsFromPayload(payload) {
+  const d = payload?.nodes?.[2]?.data;
+  const pt = d?.[d[0]?.priceTargets];
+  if (!pt) throw new Error('Analyst targets missing');
+  const low = d[pt.low];
+  const median = d[pt.median];
+  const mid = Number.isFinite(median) ? median : d[pt.average];
+  const high = d[pt.high];
+  if (![low, mid, high].every(value => Number.isFinite(value) && value > 0) || low > mid || mid > high) {
+    throw new Error('Analyst target range invalid');
+  }
+  return { low, mid, high };
+}
+
+async function fetchStockData(ticker, container = document.getElementById('main-content')) {
+  const summary = container.querySelector('.stock-summary');
+  const isCurrent = () => container.contains(summary);
+  const state = {
+    ticker, metric:null, quote:null, targets:null, nextEarnings:null, metricStatus:'loading',
+    profile:null, forward:null, technical:null, macrotrends:null,
+    retrievedAt:null, isFund:ETF_TICKERS.has(ticker) || CLOSED_END_FUND_TICKERS.has(ticker)
+  };
+  const failures = new Set();
+  const find = id => container.querySelector(`#${id}`);
+  const update = () => {
+    if (!isCurrent()) return;
+    updateStockChapters(container, state);
+    find('stock-data-status').textContent = failures.size
+      ? `Unavailable data: ${[...failures].join(', ')}. Other available data is still shown.` : '';
+    const m = state.metric;
+    const price = state.quote?.c;
+    if (m && Number.isFinite(m['52WeekLow']) && Number.isFinite(m['52WeekHigh']) && m['52WeekHigh'] >= m['52WeekLow']) {
+      const low = m['52WeekLow'], high = m['52WeekHigh'];
+      find('range-low').textContent = `52W Low: $${low.toFixed(2)}`;
+      find('range-high').textContent = `52W High: $${high.toFixed(2)}`;
+      if (price > 0) find('range-marker').style.left = `${high === low ? 50 : Math.min(100,Math.max(0,(price - low) / (high - low) * 100))}%`;
     }
-
-    // Profile from Finnhub
-    const profile = await finnhubFetch(`stock/profile2?symbol=${encodeURIComponent(ticker)}`);
-    if (profile.name) {
-      document.getElementById('company-name').textContent = profile.name;
-      document.getElementById('sector-badge').textContent = profile.finnhubIndustry || '—';
+    if (state.targets) {
+      const { low, mid, high } = state.targets;
+      find('analyst-lo').textContent = `Lo: $${Math.round(low)}`;
+      find('analyst-mid').textContent = `Mid: $${Math.round(mid)}`;
+      find('analyst-hi').textContent = `Hi: $${Math.round(high)}`;
+      if (price > 0) find('analyst-current').style.left = `${high === low ? 50 : Math.min(100,Math.max(0,(price - low) / (high - low) * 100))}%`;
     }
-
-    // Basic financials
-    const metrics = await finnhubFetch(`stock/metric?symbol=${encodeURIComponent(ticker)}&metric=all`);
-    if (metrics.metric) {
-      const m = metrics.metric;
-      const grid = document.getElementById('stats-grid');
-      const stats = [
-        { label:'Market Cap', value: m.marketCapitalization ? `$${(m.marketCapitalization/1000).toFixed(1)}B` : '—' },
-        { label:'P/E (TTM)', value: m.peNormalizedAnnual?.toFixed(1) || '—' },
-        { label:'P/E (FWD)', value: m.peTTM?.toFixed(1) || '—' },
-        { label:'EPS (TTM)', value: m.epsNormalizedAnnual?.toFixed(2) || '—' },
-        { label:'Rev Growth YoY', value: m.revenueGrowthQuarterlyYoy ? `${m.revenueGrowthQuarterlyYoy.toFixed(1)}%` : '—' },
-        { label:'Div Yield', value: m.dividendYieldIndicatedAnnual ? `${m.dividendYieldIndicatedAnnual.toFixed(2)}%` : '—' },
-        { label:'Ex-Div Date', value: m.exDividendDate || '—' },
-        { label:'Next Earnings', value: '—' },
-        { label:'Beta', value: m.beta?.toFixed(2) || '—' },
-        { label:'Avg Volume', value: m['10DayAverageTradingVolume'] ? `${m['10DayAverageTradingVolume'].toFixed(1)}M` : '—' },
-        { label:'52W High', value: m['52WeekHigh'] ? `$${m['52WeekHigh'].toFixed(2)}` : '—' },
-        { label:'52W Low', value: m['52WeekLow'] ? `$${m['52WeekLow'].toFixed(2)}` : '—' },
-      ];
-      grid.innerHTML = stats.map(s => `<div class="stat-item"><div class="label">${s.label}</div><div class="value">${s.value}</div></div>`).join('');
-
-      // Update 52W range
-      if (m['52WeekHigh'] && m['52WeekLow'] && quote.c) {
-        document.getElementById('range-low').textContent = `52W Low: $${m['52WeekLow'].toFixed(2)}`;
-        document.getElementById('range-high').textContent = `52W High: $${m['52WeekHigh'].toFixed(2)}`;
-        const pct = ((quote.c - m['52WeekLow']) / (m['52WeekHigh'] - m['52WeekLow'])) * 100;
-        document.getElementById('range-marker').style.left = `${Math.min(100,Math.max(0,pct))}%`;
-      }
+    const earnings = find('next-earnings');
+    if (earnings && state.nextEarnings) {
+      earnings.textContent = state.nextEarnings.replaceAll('-', '/');
+      const daysUntil = Math.ceil((new Date(state.nextEarnings) - new Date()) / 86400000);
+      earnings.classList.toggle('highlight-soon', daysUntil >= 0 && daysUntil <= 7);
     }
-
-    // Price target (analyst Lo/Mid/Hi) from StockAnalysis
+  };
+  const load = async (label, request, apply, onError) => {
     try {
-      const saData = await stockAnalysisFetch(`stocks/${ticker.toLowerCase()}/forecast/__data.json`);
-      const d = saData.nodes?.[2]?.data;
-      if (d) {
-        const ptIdx = d[0]?.priceTargets;
-        if (ptIdx !== undefined && d[ptIdx]) {
-          const pt = d[ptIdx];
-          const low = d[pt.low];
-          const median = d[pt.median] || d[pt.average];
-          const high = d[pt.high];
-          if (low && high) {
-            document.getElementById('analyst-lo').textContent = `Lo: $${Math.round(low)}`;
-            document.getElementById('analyst-mid').textContent = `Mid: $${Math.round(median)}`;
-            document.getElementById('analyst-hi').textContent = `Hi: $${Math.round(high)}`;
-            if (quote.c) {
-              const pos = ((quote.c - low) / (high - low)) * 100;
-              document.getElementById('analyst-current').style.left = `${Math.min(100,Math.max(0,pos))}%`;
-            }
-          }
-        }
+      const data = await request();
+      if (!isCurrent()) return;
+      apply(data);
+    } catch (error) {
+      console.warn(`${label} unavailable for ${ticker}:`, error.message);
+      if (!isCurrent()) return;
+      failures.add(label);
+      onError?.();
+    }
+    update();
+  };
+  update();
+  const now = new Date();
+  const from = now.toISOString().split('T')[0];
+  const to = new Date(now.getTime() + 90 * 86400000).toISOString().split('T')[0];
+  const requests = [
+    load('quote', () => finnhubFetch(`quote?symbol=${encodeURIComponent(ticker)}`), quote => {
+      if (!Number.isFinite(quote?.c) || quote.c <= 0) throw new Error('Current quote missing');
+      state.quote = quote;
+      find('current-price').textContent = `$${quote.c.toFixed(2)}`;
+      if (Number.isFinite(quote.pc) && quote.pc > 0) {
+        const change = quote.c - quote.pc;
+        const pct = change / quote.pc * 100;
+        const isUp = change >= 0;
+        find('price-change').textContent = `${isUp?'↑':'↓'} ${isUp?'+':''}${change.toFixed(2)} (${isUp?'+':''}${pct.toFixed(2)}%)`;
+        find('price-change').className = `price-change ${isUp?'up':'down'}`;
       }
-    } catch(e) {
-      console.warn(`Analyst targets unavailable for ${ticker}:`, e.message);
-    }
-
-    // Earnings date
-    const now = new Date();
-    const from = now.toISOString().split('T')[0];
-    const to = new Date(now.getTime() + 90*24*60*60*1000).toISOString().split('T')[0];
-    const earn = await finnhubFetch(`calendar/earnings?symbol=${encodeURIComponent(ticker)}&from=${from}&to=${to}`);
-    if (earn.earningsCalendar && earn.earningsCalendar.length > 0) {
-      const nextEarn = earn.earningsCalendar[0].date;
-      const formatted = nextEarn.replace(/-/g, '/');
-      // Update in stats grid
-      const items = document.querySelectorAll('.stat-item');
-      items.forEach(item => {
-        if (item.querySelector('.label').textContent === 'Next Earnings') {
-          const daysUntil = Math.ceil((new Date(nextEarn) - now) / (1000*60*60*24));
-          const val = item.querySelector('.value');
-          val.textContent = formatted;
-          if (daysUntil <= 7) val.classList.add('highlight-soon');
-        }
-      });
-    }
-
-  } catch(err) {
-    console.error('Error fetching stock data:', err);
+      find('price-meta').textContent = `Last updated: ${new Date().toLocaleString()}`;
+    }),
+    load('company profile', () => finnhubFetch(`stock/profile2?symbol=${encodeURIComponent(ticker)}`), profile => {
+      if (!profile?.name) throw new Error('Company profile missing');
+      state.profile = profile;
+      find('company-name').textContent = profile.name;
+      find('sector-badge').textContent = profile.finnhubIndustry || '—';
+    }, () => { find('company-name').textContent = 'Profile unavailable'; }),
+    load('basic financials', () => finnhubFetch(`stock/metric?symbol=${encodeURIComponent(ticker)}&metric=all`), metrics => {
+      if (!metrics?.metric || !Object.keys(metrics.metric).length) throw new Error('Basic financials missing');
+      const m = state.metric = metrics.metric;
+      state.metricStatus = 'available';
+      state.retrievedAt = new Date().toLocaleString();
+      const number = (value, digits = 1, suffix = '') => Number.isFinite(value) ? `${value.toFixed(digits)}${suffix}` : '—';
+      const stats = [
+        { label:'Market Cap', value:Number.isFinite(m.marketCapitalization) ? `$${(m.marketCapitalization/1000).toFixed(1)}B` : '—' },
+        { label:'P/E (TTM)', value:number(m.peTTM) },
+        { label:'P/E (normalized annual)', value:number(m.peNormalizedAnnual) },
+        { label:'EPS (TTM)', value:number(m.epsTTM, 2) },
+        { label:'Rev Growth (quarter YoY)', value:number(m.revenueGrowthQuarterlyYoy, 1, '%') },
+        { label:'Div Yield', value:number(m.dividendYieldIndicatedAnnual, 2, '%') },
+        { label:'Ex-Div Date', value:m.exDividendDate || '—' },
+        { label:'Next Earnings', value:'—', id:'next-earnings' },
+        { label:'Beta', value:number(m.beta, 2) },
+        { label:'Avg Volume', value:number(m['10DayAverageTradingVolume'], 1, 'M') },
+        { label:'52W High', value:Number.isFinite(m['52WeekHigh']) ? `$${m['52WeekHigh'].toFixed(2)}` : '—' },
+        { label:'52W Low', value:Number.isFinite(m['52WeekLow']) ? `$${m['52WeekLow'].toFixed(2)}` : '—' }
+      ];
+      find('stats-grid').innerHTML = stats.map(s => `<div class="stat-item"><div class="label">${s.label}</div><div class="value"${s.id ? ` id="${s.id}"` : ''}>${gcEscape(s.value)}</div></div>`).join('');
+    }, () => { state.metricStatus = 'unavailable'; }),
+    load('earnings calendar', () => finnhubFetch(`calendar/earnings?symbol=${encodeURIComponent(ticker)}&from=${from}&to=${to}`), earn => {
+      if (!Array.isArray(earn?.earningsCalendar)) throw new Error('Earnings calendar missing');
+      const dates = earn.earningsCalendar.map(item => item.date)
+        .filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= from && date <= to).sort();
+      state.nextEarnings = dates[0] || null;
+    })
+  ];
+  if (!state.isFund) {
+    requests.push(load('analyst targets', () => stockAnalysisFetch(`stocks/${ticker.toLowerCase()}/forecast/__data.json`), data => {
+      state.forward = stockForwardEstimates(data);
+      state.targets = stockTargetsFromPayload(data);
+    }));
+    requests.push(load('historical P/E', () => fetchMacrotrends(ticker), data => {
+      if (!(data?.median5Y > 0)) throw new Error('Historical P/E unavailable');
+      state.macrotrends = data;
+    }));
+  }
+  requests.push(load('technical history', () => fetchTechnicalSignal(ticker), data => {
+    if (!data) throw new Error('Technical history unavailable');
+    state.technical = data;
+  }));
+  await Promise.all(requests);
+  if (isCurrent()) {
+    state.historyError = saveStockValueObservation(state);
+    update();
   }
 }
 
@@ -2220,27 +2805,24 @@ async function fetchMacrotrends(ticker) {
   try {
     const target = `https://www.macrotrends.net/stocks/charts/${ticker}/x/pe-ratio`;
     const html = await fetchTextWithRoutes(target, STOCK_ANALYSIS_PROXIES);
-    {
-      const peMatches = [...html.matchAll(/<td[^>]*>(\d{4}-\d{2}-\d{2})<\/td>\s*<td[^>]*>[^<]*<\/td>\s*<td[^>]*>[^<]*<\/td>\s*<td[^>]*>([\d.]+)<\/td>/g)];
-      if (peMatches.length > 0) {
-        const fiveYearsAgo = new Date();
-        fiveYearsAgo.setFullYear(fiveYearsAgo.getFullYear() - 5);
-        const recentPEs = peMatches
-          .filter(m => new Date(m[1]) >= fiveYearsAgo)
-          .map(m => parseFloat(m[2]))
-          .filter(v => v > 0 && v < 1000);
-        if (recentPEs.length >= 4) {
-          recentPEs.sort((a, b) => a - b);
-          const mid = Math.floor(recentPEs.length / 2);
-          const median5Y = recentPEs.length % 2 === 0
-            ? (recentPEs[mid - 1] + recentPEs[mid]) / 2
-            : recentPEs[mid];
-          return { median5Y };
-        }
-      }
-    }
+    return parseMacrotrendsPE(html);
   } catch(e) {}
   return null;
+}
+
+function parseMacrotrendsPE(html, now = new Date()) {
+  const cutoff = new Date(now);
+  cutoff.setFullYear(cutoff.getFullYear() - 5);
+  const matches = [...html.matchAll(/<td[^>]*>(\d{4}-\d{2}-\d{2})<\/td>\s*<td[^>]*>[^<]*<\/td>\s*<td[^>]*>[^<]*<\/td>\s*<td[^>]*>([\d.]+)<\/td>/g)];
+  const byDate = new Map(matches
+    .map(match => ({ date:match[1], pe:Number(match[2]) }))
+    .filter(point => Date.parse(point.date) >= cutoff.getTime() && Date.parse(point.date) <= now.getTime() && point.pe > 0 && point.pe < 1000)
+    .map(point => [point.date, point]));
+  const history = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+  if (history.length < 4) return null;
+  const sorted = history.map(point => point.pe).sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return { median5Y:sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2, history };
 }
 
 function calculateATR(points, period = 14) {
@@ -2305,6 +2887,15 @@ async function fetchTechnicalSignal(ticker) {
     console.warn(`Signal unavailable for ${ticker}:`, e.message);
   }
   return null;
+}
+
+function getTechnicalSignal(technical) {
+  if (![technical?.price, technical?.ma50, technical?.ma200, technical?.rsi].every(Number.isFinite)) return null;
+  const { price, ma50, ma200, rsi } = technical;
+  if (price > ma50 && ma50 > ma200 && rsi < 70) return { code:'B', label:'Uptrend', color:'var(--green)' };
+  if (price > ma200 && price <= ma50 * 1.02 && rsi < 40) return { code:'D', label:'Potential dip', color:'var(--blue)' };
+  if (price < ma50 && ma50 < ma200 || rsi > 80) return { code:'S', label:'Weak trend / stretched momentum', color:'var(--red)' };
+  return { code:'H', label:'Mixed / hold', color:'var(--yellow)' };
 }
 
 function applyTickerData(data, i, tbody, ticker, navBasedFV, isETF) {
@@ -2630,16 +3221,8 @@ function applyTickerData(data, i, tbody, ticker, navBasedFV, isETF) {
   // Technical Signal (Yahoo)
   if (Number.isFinite(data.yahoo?.ma200)) {
     const { price, ma50, ma200, rsi } = data.yahoo;
-    let signal = 'H', sigColor = 'var(--yellow)';
-    if (price > ma50 && ma50 > ma200 && rsi < 70) {
-      signal = 'B'; sigColor = 'var(--green)';
-    } else if (price > ma200 && price <= ma50 * 1.02 && rsi < 40) {
-      signal = 'D'; sigColor = 'var(--blue)';
-    } else if (price < ma50 && ma50 < ma200) {
-      signal = 'S'; sigColor = 'var(--red)';
-    } else if (rsi > 80) {
-      signal = 'S'; sigColor = 'var(--red)';
-    }
+    const result = getTechnicalSignal(data.yahoo);
+    const signal = result?.code || 'H', sigColor = result?.color || 'var(--yellow)';
     const sigTip = `Price: $${price.toFixed(0)} | 50MA: $${ma50.toFixed(0)} | 200MA: $${ma200.toFixed(0)} | RSI: ${rsi.toFixed(0)}`;
     cells[1].innerHTML = `<span style="color:${sigColor}; font-weight:700;" title="${sigTip}">${signal}</span>`;
   }
